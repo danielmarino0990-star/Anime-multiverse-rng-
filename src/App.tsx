@@ -10,7 +10,7 @@ type Reveal = Character & { wasOwned: boolean };
 const RATES: Record<Rank, number> = { Common: 62, Rare: 25, Epic: 10, Legendary: 2.7, Mythic: 0.3 };
 const RANKS: Rank[] = ["Mythic", "Legendary", "Epic", "Rare", "Common"];
 const WIKI = (slug: string, title: string) => `https://${slug}.fandom.com/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`;
-const makeBatch = (prefix: string, series: string, slug: string, names: string[]): Omit<Character, "bonus">[] => names.map((name,i)=>({id:prefix+"-"+i,name,series,rank:(i<5?"Legendary":i<13?"Epic":i<21?"Rare":"Common") as Rank,wiki:WIKI(slug,name)}));
+const makeBatch = (prefix: string, series: string, slug: string, names: string[]): Omit<Character, "bonus">[] => names.map((name,i)=>({id:prefix+"-"+i,name,series,rank:(i<2?"Mythic":i<7?"Legendary":i<15?"Epic":i<23?"Rare":"Common") as Rank,wiki:WIKI(slug,name)}));
 const baseRoster: Omit<Character, "bonus">[] = [
   ...[
     "Monkey D. Luffy","Roronoa Zoro","Nami","Usopp","Sanji","Tony Tony Chopper","Nico Robin","Franky","Brook","Jinbe","Portgas D. Ace","Trafalgar D. Water Law","Shanks","Boa Hancock","Donquixote Doflamingo","Kaido"
@@ -79,7 +79,7 @@ const SOURCES = [
 
 const initial: Save = { coins: 2500, owned: {}, pulls: 0, team: [], lastRegenAt: Date.now() };
 function rollRank(luckBonus = 0): Rank {
-  const weights = {...RATES, Rare:RATES.Rare*(1+luckBonus/100), Epic:RATES.Epic*(1+luckBonus/100), Legendary:RATES.Legendary*(1+luckBonus/100), Mythic:RATES.Mythic*(1+luckBonus/100)};
+  const weights = {...RATES, Rare:RATES.Rare*(1+luckBonus/100), Epic:RATES.Epic*(1+luckBonus*1.25/100), Legendary:RATES.Legendary*(1+luckBonus*1.5/100), Mythic:RATES.Mythic*(1+luckBonus*2/100)};
   const totalWeight = Object.values(weights).reduce((sum,value)=>sum+value,0);
   const n = Math.random() * totalWeight;
   let total = 0;
