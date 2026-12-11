@@ -95,3 +95,8 @@ The collection, team recruit list, and summon reveal now load an individual char
 Portrait lookup now tries both the linked wiki's PageImages thumbnail and original image fields, then makes a secondary Wikimedia Commons file search using the character and franchise names. Commons results are accepted only when the filename matches every meaningful name token, to reduce unrelated portraits. Existing initials fallback remains for pages where no suitable image can be found or the source blocks requests.
 
 This is best-effort coverage, not a guarantee that every character has a portrait or a full biography: some wiki pages are missing, have no usable lead image or extract, or block browser API access. No AI-generated images or artwork are used.
+
+
+## Imported batch: 2026-12-11 (sixth expansion)
+
+Added 146 curated named characters across 12 additional series: Monogatari Series (16), Re:Zero (16), Fate (16), Steins;Gate (12), Code Geass (14), Gurren Lagann (10), Durarara!! (12), Black Lagoon (10), Trigun (10), Monster (10), Higurashi When They Cry (12), and Umineko When They Cry (12). Entries use the existing roster ID, franchise grouping, wiki portrait lookup, passive bonus, and character-profile system. These are starter batches for the newly added franchises, not claims of complete casts; source-index review and deduplication remain ongoing.
