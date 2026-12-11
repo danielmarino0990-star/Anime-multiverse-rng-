@@ -4,6 +4,7 @@ import { BookOpen, Dices, Search, Sparkles } from "lucide-react";
 type Rank = "Common" | "Rare" | "Epic" | "Legendary" | "Mythic";
 type Character = { id: string; name: string; series: string; rank: Rank; wiki: string };
 type Save = { coins: number; owned: Record<string, number>; pulls: number; lastRegenAt?: number };
+type Reveal = Character & { wasOwned: boolean };
 
 const RATES: Record<Rank, number> = { Common: 62, Rare: 25, Epic: 10, Legendary: 2.7, Mythic: 0.3 };
 const RANKS: Rank[] = ["Mythic", "Legendary", "Epic", "Rare", "Common"];
@@ -72,7 +73,7 @@ export default function App() {
   const [search,setSearch] = useState("");
   const [series,setSeries] = useState("All series");
   const [tab,setTab] = useState<"summon"|"collection"|"sources">("summon");
-  const [reveals,setReveals] = useState<Character[]>([]);
+  const [reveals,setReveals] = useState<Reveal[]>([]);
   useEffect(()=>{setSave(loadSave());setReady(true);},[]);
   useEffect(()=>{if(!ready)return;const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/30000);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*30000};}),10000);return()=>window.clearInterval(timer);},[ready]);
   useEffect(()=>{if(ready) localStorage.setItem("anime-multiverse-save-v1",JSON.stringify(save));},[save,ready]);
@@ -90,34 +91,39 @@ export default function App() {
     }
     const owned={...save.owned};
     let coins=save.coins-cost;
+    const revealBatch = pulled.map(c => ({ ...c, wasOwned: (owned[c.id] ?? 0) > 0 }));
     for(const c of pulled){if(owned[c.id]) coins+=25;owned[c.id]=(owned[c.id]??0)+1;}
     setSave({...save,coins,owned,pulls:save.pulls+count});
-    setReveals(pulled);
+    setReveals(revealBatch);
   }
-  return <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
-    <div className="mb-6 rounded-3xl border border-primary/30 bg-linear-to-br from-primary/15 via-card to-card p-5 sm:p-8">
+  return <main className="app-shell mx-auto max-w-7xl px-4 pb-12 pt-5 sm:px-6">
+    <header className="topbar mb-6 flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-card/90 px-4 py-3 backdrop-blur-xl">
+      <div className="flex items-center gap-3"><div className="brand-mark flex size-10 items-center justify-center rounded-xl"><Sparkles className="size-5"/></div><div><p className="text-xs font-black tracking-[0.2em]">AMX / ARCHIVE</p><p className="text-[10px] tracking-[0.16em] text-muted-foreground">MULTIVERSE COLLECTION PROJECT</p></div></div>
+      <div className="hidden text-right sm:block"><p className="text-[10px] font-bold tracking-[0.18em] text-muted-foreground">COLLECTOR STATUS</p><p className="text-sm font-bold">Field Researcher <span className="text-secondary">/ 01</span></p></div>
+    </header>
+    <div className="hero-panel relative mb-6 overflow-hidden rounded-3xl border border-primary/30 bg-linear-to-br from-primary/15 via-card to-card p-5 sm:p-8">
       <p className="text-xs font-bold tracking-[0.2em] text-muted-foreground">INDEPENDENT GAME</p>
-      <p className="mt-5 label-caps text-secondary">A completely separate game</p>
+      <p className="mt-5 label-caps text-secondary">Cross-world character acquisition</p>
       <h1 className="mt-2 font-display text-3xl tracking-wide sm:text-5xl">ANIME MULTIVERSE</h1>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">Pull 120 starter characters across 10 anime worlds, build your roster, and complete each series. This is the first roster batch, with more wiki-sourced characters to add. Its save and currency are separate from 100 Hearts.</p>
-      <div className="mt-5 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Coins</p><p className="mt-1 font-display text-2xl">{save.coins.toLocaleString()}</p></div>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">An interdimensional character archive. Recruit fighters, strategists and icons from ten worlds, then build a collection that spans entire universes. This is the opening roster batch; expansion is ongoing.</p>
+      <div className="mt-6 grid grid-cols-3 gap-2">
+        <div className="stat-panel rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Coins</p><p className="mt-1 font-display text-2xl">{save.coins.toLocaleString()}</p></div>
         <div className="rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Collected</p><p className="mt-1 font-display text-2xl">{ownedCount}/{roster.length}</p></div>
         <div className="rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Pulls</p><p className="mt-1 font-display text-2xl">{save.pulls.toLocaleString()}</p></div>
       </div>
     </div>
-    <div className="mb-5 flex flex-wrap gap-2">
-      {(["summon","collection","sources"] as const).map(t=><button key={t} onClick={()=>setTab(t)} className={`rounded-full px-4 py-2 text-xs font-black capitalize ${tab===t?"bg-primary text-primary-foreground":"border border-hairline bg-card text-muted-foreground"}`}>{t==="sources"?"Wiki sources":t}</button>)}
+    <div className="section-tabs mb-5 flex flex-wrap gap-2">
+      {(["summon","collection","sources"] as const).map(t=><button key={t} onClick={()=>setTab(t)} className={`tab-button rounded-full px-4 py-2 text-xs font-black capitalize ${tab===t?"bg-primary text-primary-foreground":"border border-hairline bg-card text-muted-foreground"}`}>{t==="sources"?"Wiki sources":t}</button>)}
     </div>
-    {tab==="summon"&&<section className="rounded-3xl border border-hairline bg-card p-5">
+    {tab==="summon"&&<section className="content-panel rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex items-center gap-2"><Dices className="size-5 text-primary"/><h2 className="font-display text-2xl">MULTIVERSE SUMMON</h2></div>
       <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins also regenerate by 1 every 30 seconds, up to 5,000.</p>
-      <div className="mt-4 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
+      <div className="mt-5 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="summon-button rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="summon-button summon-button-secondary rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div>
-      {reveals.length>0&&<div className="mt-6"><div className="mb-3 flex items-center gap-2"><Sparkles className="size-4 text-secondary"/><h3 className="font-display text-lg">YOUR SUMMONS</h3></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{reveals.map((c,i)=><a key={i} href={c.wiki} target="_blank" rel="noreferrer" className="rounded-2xl border border-hairline bg-background p-3"><p className="text-[10px] font-black uppercase text-secondary">{c.rank}</p><p className="mt-2 font-bold">{c.name}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className="mt-2 text-[10px] text-primary">Open wiki ↗</p></a>)}</div></div>}
+      {reveals.length>0&&<div className="mt-6"><div className="mb-3 flex items-center gap-2"><Sparkles className="size-4 text-secondary"/><h3 className="font-display text-lg">YOUR SUMMONS</h3></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{reveals.map((c,i)=><a key={`${c.id}-${i}-${save.pulls}`} href={c.wiki} target="_blank" rel="noreferrer" style={{animationDelay:`${i*150}ms`}} className={`reveal-card reveal-${c.rank.toLowerCase()} ${c.wasOwned?"reveal-duplicate":"reveal-new"} rounded-2xl border border-hairline bg-background p-3`}><div className="reveal-card-top flex items-center justify-between gap-2"><p className="text-[10px] font-black uppercase tracking-[0.18em]">{c.rank}</p><span className="text-[9px] font-black tracking-[0.12em]">{c.wasOwned?"DUPLICATE":"NEW ENTRY"}</span></div><div className="reveal-emblem mt-5 flex aspect-[4/3] items-center justify-center rounded-xl"><Sparkles className="size-8 opacity-80"/></div><p className="mt-4 font-bold">{c.name}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className="mt-3 text-[10px] font-bold tracking-[0.12em] text-primary">ARCHIVE ENTRY ↗</p></a>)}</div></div>}
     </section>}
     {tab==="collection"&&<section><div className="mb-4 flex flex-wrap gap-2"><label className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-hairline bg-card px-3"><Search className="size-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search character..." className="w-full bg-transparent py-2 text-sm outline-none"/></label><select value={series} onChange={e=>setSeries(e.target.value)} className="rounded-xl border border-hairline bg-card px-3 py-2 text-sm">{seriesList.map(s=><option key={s}>{s}</option>)}</select></div><p className="mb-3 text-xs text-muted-foreground">{filtered.length} characters · {ownedCount} collected</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{filtered.map(c=>{const copies=save.owned[c.id]??0;return <a key={c.id} href={c.wiki} target="_blank" rel="noreferrer" className={`rounded-2xl border p-3 ${copies?"border-primary/40 bg-primary/5":"border-hairline bg-card opacity-75"}`}><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black uppercase text-secondary">{c.rank}</span><span className="text-xs font-bold">{copies? `×${copies}`:"???"}</span></div><p className="mt-2 font-bold">{copies?c.name:"Undiscovered"}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p></a>})}</div></section>}
     {tab==="sources"&&<section className="rounded-3xl border border-hairline bg-card p-5"><div className="flex items-center gap-2"><BookOpen className="size-5 text-secondary"/><h2 className="font-display text-2xl">WIKI RESEARCH</h2></div><p className="mt-2 text-sm text-muted-foreground">The starter roster is curated from character indexes and category pages. The counts below are the pages' reported category sizes where available; they are not the number currently loaded in this game. Each character links to their franchise wiki entry.</p><div className="mt-4 divide-y divide-hairline">{SOURCES.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 py-3"><span className="font-bold">{s.name}<span className="mt-1 block text-xs font-normal text-muted-foreground">{s.count}</span></span><span className="text-xs text-primary">Open wiki ↗</span></a>)}</div><p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">This is the first roster batch, not every character in anime. Wiki indexes vary in completeness and include manga-only, game-only, and unnamed entries. The catalogue can grow in batches without changing 100 Hearts.</p></section>}
-    <p className="mt-8 text-center text-xs text-muted-foreground">Anime Multiverse save is stored separately in this browser. No 100 Hearts currency, cards, or progression are shared.</p>
+    <p className="mt-8 border-t border-hairline pt-5 text-center text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">AMX ARCHIVE SYSTEM · LOCAL SAVE · INDEPENDENT PROGRESSION</p>
   </main>;
 }
