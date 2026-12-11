@@ -117,7 +117,19 @@ const baseRoster: Omit<Character, "bonus" | "description">[] = [
   ...makeBatch("ghibli-kiki","Kiki's Delivery Service","kikis-delivery-service",["Kiki","Jiji","Tombo","Osono","Ursula","Kokiri","Fukuo"]),
   ...makeBatch("ghibli-nausicaa","Nausicaä of the Valley of the Wind","nausicaa-of-the-valley-of-the-wind",["Nausicaä","Lord Yupa","Kushana","Asbel","Mito","Obaba","Teto"]),
   ...makeBatch("ghibli-ponyo","Ponyo","ponyo",["Ponyo","Sosuke","Lisa","Koichi","Fujimoto","Gran Mamare"]),
-  ...makeBatch("ghibli-laputa","Castle in the Sky","castle-in-the-sky",["Sheeta","Pazu","Dola","Muska","Uncle Pom","Louis","Charles","Henri"])
+  ...makeBatch("ghibli-laputa","Castle in the Sky","castle-in-the-sky",["Sheeta","Pazu","Dola","Muska","Uncle Pom","Louis","Charles","Henri"]),
+  ...makeBatch("monogatari","Monogatari Series","bakemonogatari",["Koyomi Araragi","Hitagi Senjougahara","Mayoi Hachikuji","Suruga Kanbaru","Nadeko Sengoku","Tsubasa Hanekawa","Shinobu Oshino","Karen Araragi","Tsukihi Araragi","Meme Oshino","Deishuu Kaiki","Yotsugi Ononoki","Ougi Oshino","Izuko Gaen","Sodachi Oikura","Kagenui Yozuru"]),
+  ...makeBatch("rezero","Re:Zero − Starting Life in Another World","rezero",["Subaru Natsuki","Emilia","Rem","Ram","Beatrice","Roswaal L. Mathers","Puck","Crusch Karsten","Felix Argyle","Wilhelm van Astrea","Priscilla Barielle","Anastasia Hoshin","Julius Juukulius","Reinhard van Astrea","Petelgeuse Romanée-Conti","Echidna"]),
+  ...makeBatch("fate","Fate Series","typemoon",["Artoria Pendragon","Shirou Emiya","Rin Tohsaka","Sakura Matou","Archer (EMIYA)","Saber Alter","Illyasviel von Einzbern","Gilgamesh","Kirei Kotomine","Kayneth El-Melloi Archibald","Waver Velvet","Iskandar","Lancer (Cu Chulainn)","Karna","Astolfo","Jeanne d'Arc"]),
+  ...makeBatch("steins","Steins;Gate","steinsgate",["Rintaro Okabe","Kurisu Makise","Mayuri Shiina","Itaru Hashida","Suzuha Amane","Ruka Urushibara","Faris NyanNyan","Moeka Kiryu","Yukitaka Akiha","Nae Tennouji","Yugo Tennouji","Maho Hiyajo"]),
+  ...makeBatch("codegeass","Code Geass","codegeass",["Lelouch Lamperouge","Suzaku Kururugi","C.C.","Kallen Stadtfeld","Nunnally Lamperouge","Shirley Fenette","Milly Ashford","Rivalz Cardemonde","Euphemia li Britannia","Cornelia li Britannia","Schneizel el Britannia","Jeremiah Gottwald","Rolo Lamperouge","V.V."]),
+  ...makeBatch("gurren","Gurren Lagann","gurrenlagann",["Simon","Kamina","Yoko Littner","Nia Teppelin","Viral","Lordgenome","Boota","Rossiu Adai","Kitt an","Dayakka"]),
+  ...makeBatch("durarara","Durarara!!","durarara",["Mikado Ryuugamine","Masaomi Kida","Anri Sonohara","Izaya Orihara","Shizuo Heiwajima","Celty Sturluson","Shinra Kishitani","Kyohei Kadota","Erika Karisawa","Walker Yumasaki","Simon Brezhnev","Namie Yagiri"]),
+  ...makeBatch("blacklagoon","Black Lagoon","blacklagoon",["Rokuro Okajima","Revy","Dutch","Benny","Balalaika","Boris","Roberta","Eda","Shenhua","Lotton the Wizard"]),
+  ...makeBatch("trigun","Trigun","trigun",["Vash the Stampede","Nicholas D. Wolfwood","Meryl Stryfe","Milly Thompson","Knives Millions","Legato Bluesummers","Millions Knives","Zazie the Beast","Chapel the Evergreen","Livio the Double Fang"]),
+  ...makeBatch("monster","Monster","monster",["Kenzo Tenma","Johan Liebert","Nina Fortner","Heinrich Lunge","Dieter","Eva Heinemann","Rudy Gillen","Wolfgang Grimmer","Roberto","Dr. Reichwein"]),
+  ...makeBatch("higurashi","Higurashi When They Cry","higurashi",["Keiichi Maebara","Rena Ryugu","Mion Sonozaki","Shion Sonozaki","Rika Furude","Satoko Hojo","Hanyuu","Satoshi Hojo","Miyo Takano","Kyosuke Irie","Jiro Tomitake","Oryo Sonozaki"]),
+  ...makeBatch("umineko","Umineko When They Cry","umineko",["Battler Ushiromiya","Beatrice","Maria Ushiromiya","Jessica Ushiromiya","George Ushiromiya","Rosa Ushiromiya","Eva Ushiromiya","Krauss Ushiromiya","Natsuhi Ushiromiya","Kinzo Ushiromiya","Shannon","Kan on"]);
 
 ];
 const CHARACTER_BIOS: Record<string, string> = {
