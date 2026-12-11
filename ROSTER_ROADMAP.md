@@ -69,3 +69,8 @@ Added **305 named entries across 30 additional series**: My Dress-Up Darling, Yo
 Every roster entry now has an in-game profile description. Selected major characters have individually written summaries; remaining entries have an in-game franchise/rank profile blurb pending deeper biography research. Character cards and summon reveals display the descriptions directly. Individual character cards no longer link out to wiki pages; wiki metadata is retained only for portrait lookup. Wiki images remain best-effort and fall back to initials when unavailable.
 
 The game roster grows from 316 to **621 entries**. This remains a curated expansion, not a claim that all 30 series are complete.
+
+
+## Imported batch: 2026-12-11 (third expansion)
+
+Added **268 additional supporting-cast entries** across seven major franchises: Naruto (45), One Piece (48), My Hero Academia (36), Bleach (37), Jujutsu Kaisen (32), Attack on Titan (31), and Hunter x Hunter (39). This batch prioritizes named classmates, squad members, captains, villains, family members, and later-arc characters. It is an expansion pass, not a completeness claim; the source indexes still need systematic review and deduplication.
