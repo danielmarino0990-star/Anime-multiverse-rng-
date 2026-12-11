@@ -132,7 +132,7 @@ function CharacterPortrait({ character, className = "" }: { character: Character
     return () => controller.abort();
   }, [visible, character.wiki]);
 
-  const initials = character.name.split(/\\s+/).slice(0, 2).map(part => part[0]).join("");
+  const initials = character.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
   return <div ref={containerRef} className={`character-portrait relative flex items-center justify-center overflow-hidden rounded-xl border border-hairline bg-background ${className}`} title={imageUrl ? `Image from ${new URL(character.wiki).hostname}` : "Character image loading from the linked wiki"}>
     {imageUrl && !failed
       ? <img src={imageUrl} alt={character.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-contain object-center"/>
