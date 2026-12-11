@@ -189,7 +189,7 @@ const roster: Character[] = baseRoster.map((character,index)=>{
   const rankPower = ({Common:0,Rare:1,Epic:2,Legendary:3,Mythic:4} as Record<Rank,number>)[character.rank];
   const value = Number((1 + (index % 4) * 0.5 + rankPower * 0.25).toFixed(1));
   const hash = [...character.id].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
-  return {...character,description:CHARACTER_BIOS[character.name] ?? `${character.name} is a ${character.rank.toLowerCase()} recruit from ${character.series}. Their story, personality and role make them a distinct part of the multiverse archive.`,bonus:{type:hash%2===0?"income":"luck",value}};
+  return {...character,description:CHARACTER_BIOS[character.name] ?? "",bonus:{type:hash%2===0?"income":"luck",value}};
 });
 
 const SOURCES = [
@@ -214,41 +214,75 @@ const SOURCES = [
   { name: "Anime & manga franchise directory", count: "Cross-series discovery reference", url: "https://daddyjim.com/wiki" },
 ];
 
-const CHARACTER_PROFILE_CACHE = new Map<string, string>();
+type CharacterSourceData = { about: string; image: string };
+const CHARACTER_SOURCE_CACHE = new Map<string, Promise<CharacterSourceData | null>>();
+let jikanQueue: Promise<unknown> = Promise.resolve();
+let jikanLastRequest = 0;
+
+function jikanRequest(url: string) {
+  const request = jikanQueue.then(async () => {
+    const delay = Math.max(0, 360 - (Date.now() - jikanLastRequest));
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    jikanLastRequest = Date.now();
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Character source returned ${response.status}`);
+    return response.json();
+  });
+  jikanQueue = request.then(() => undefined, () => undefined);
+  return request;
+}
+
+function normalizeCharacterName(value: string) {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function loadCharacterSource(character: Character): Promise<CharacterSourceData | null> {
+  const cached = CHARACTER_SOURCE_CACHE.get(character.id);
+  if (cached) return cached;
+  const request = (async () => {
+    try {
+      const searchUrl = new URL("https://api.jikan.moe/v4/characters");
+      searchUrl.search = new URLSearchParams({ q: character.name, limit: "10" }).toString();
+      const search = await jikanRequest(searchUrl.toString());
+      const candidates = Array.isArray(search?.data) ? search.data : [];
+      const target = normalizeCharacterName(character.name);
+      const match = candidates.find((item: any) =>
+        normalizeCharacterName(String(item?.name ?? "")) === target ||
+        (Array.isArray(item?.nicknames) && item.nicknames.some((alias: string) => normalizeCharacterName(alias) === target))
+      );
+      if (!match?.mal_id) return null;
+      const detail = await jikanRequest(`https://api.jikan.moe/v4/characters/${match.mal_id}/full`);
+      const item = detail?.data;
+      if (!item) return null;
+      const about = String(item.about ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+      const image = item.images?.webp?.image_url ?? item.images?.jpg?.image_url ?? "";
+      const usableAbout = about.length > 45 ? about : "";
+      const usableImage = typeof image === "string" && image.startsWith("https://") ? image : "";
+      if (!usableAbout && !usableImage) return null;
+      return { about: usableAbout, image: usableImage };
+    } catch {
+      return null;
+    }
+  })();
+  CHARACTER_SOURCE_CACHE.set(character.id, request);
+  return request;
+}
 
 function CharacterProfile({ character, fallback }: { character: Character; fallback: string }) {
-  const [summary, setSummary] = useState(() => CHARACTER_PROFILE_CACHE.get(character.wiki) ?? "");
+  const [summary, setSummary] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (summary || CHARACTER_PROFILE_CACHE.has(character.wiki)) return;
-    const page = new URL(character.wiki);
-    const title = decodeURIComponent(page.pathname.split("/wiki/")[1] ?? "");
-    if (!title) return;
-    const endpoint = new URL("/api.php", page.origin);
-    endpoint.search = new URLSearchParams({
-      action: "query", format: "json", formatversion: "2",
-      prop: "extracts", exintro: "1", explaintext: "1",
-      exchars: "520", titles: title, origin: "*",
-    }).toString();
-    const controller = new AbortController();
-    fetch(endpoint.toString(), { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error("Character profile lookup failed");
-        return response.json();
-      })
-      .then(data => {
-        const extract = String(data?.query?.pages?.[0]?.extract ?? "").replace(/\s+/g, " ").trim();
-        if (extract.length > 35) {
-          CHARACTER_PROFILE_CACHE.set(character.wiki, extract);
-          setSummary(extract);
-        } else CHARACTER_PROFILE_CACHE.set(character.wiki, "");
-      })
-      .catch(error => {
-        if (error.name !== "AbortError") CHARACTER_PROFILE_CACHE.set(character.wiki, "");
-      });
-    return () => controller.abort();
-  }, [character.wiki, summary]);
-  const text = CHARACTER_BIOS[character.name] ?? (summary || fallback);
-  return <p className="mt-2 text-xs leading-relaxed text-foreground/80">{text}</p>;
+    let active = true;
+    loadCharacterSource(character).then(source => {
+      if (!active) return;
+      setSummary(CHARACTER_BIOS[character.name] ?? source?.about ?? "");
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [character.id, character.name]);
+  const hasSpecificFallback = Boolean(fallback) && !fallback.includes("is a ") && !fallback.includes("Their story, personality");
+  const text = summary || (hasSpecificFallback ? fallback : "");
+  return <p className="mt-2 text-xs leading-relaxed text-foreground/80">{text || (loading ? "Loading character information…" : "No verified biography is available for this character yet.")}</p>;
 }
 
 function CharacterPortrait({ character, className = "" }: { character: Character; className?: string }) {
@@ -275,78 +309,66 @@ function CharacterPortrait({ character, className = "" }: { character: Character
 
   useEffect(() => {
     if (!visible) return;
-    const page = new URL(character.wiki);
-    const title = decodeURIComponent(page.pathname.split("/wiki/")[1] ?? "");
-    if (!title) { setFailed(true); return; }
-    const endpoint = new URL("/api.php", page.origin);
-    endpoint.search = new URLSearchParams({
-      action: "query",
-      format: "json",
-      formatversion: "2",
-      prop: "pageimages",
-      piprop: "thumbnail|original",
-      pithumbsize: "480",
-      pilicense: "any",
-      titles: title,
-      origin: "*",
-    }).toString();
+    let active = true;
     const controller = new AbortController();
-    const findCommonsFallback = async () => {
-      const commons = new URL("https://commons.wikimedia.org/w/api.php");
-      commons.search = new URLSearchParams({
-        action: "query", format: "json", generator: "search",
-        gsrsearch: `${character.name} ${character.series}`,
-        gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo",
-        iiprop: "url", iiurlwidth: "480", origin: "*",
+    const findWikiImage = async () => {
+      const page = new URL(character.wiki);
+      const title = decodeURIComponent(page.pathname.split("/wiki/")[1] ?? "");
+      if (!title) return "";
+      const endpoint = new URL("/api.php", page.origin);
+      endpoint.search = new URLSearchParams({
+        action: "query", format: "json", formatversion: "2",
+        prop: "pageimages", piprop: "thumbnail|original",
+        pithumbsize: "480", pilicense: "any", titles: title, origin: "*",
       }).toString();
-      const response = await fetch(commons.toString(), { signal: controller.signal });
-      if (!response.ok) throw new Error("Commons image lookup failed");
+      const response = await fetch(endpoint.toString(), { signal: controller.signal });
+      if (!response.ok) return "";
       const data = await response.json();
-      const pages = Object.values(data?.query?.pages ?? {}) as Array<{ title?: string; imageinfo?: Array<{ thumburl?: string; url?: string }> }>;
-      const words = character.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(word => word.length > 2);
-      const match = pages.find(page => {
-        const filename = (page.title ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
-        return words.length > 0 && words.every(word => filename.includes(word));
-      });
-      return match?.imageinfo?.[0]?.thumburl ?? match?.imageinfo?.[0]?.url ?? "";
+      const image = data?.query?.pages?.[0]?.thumbnail?.source ?? data?.query?.pages?.[0]?.original?.source;
+      return typeof image === "string" && image.startsWith("https://") ? image : "";
     };
-    fetch(endpoint.toString(), { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error("Wiki image lookup failed");
-        return response.json();
-      })
-      .then(async data => {
-        const page = data?.query?.pages?.[0];
-        const image = page?.thumbnail?.source ?? page?.original?.source;
-        if (typeof image === "string" && image.startsWith("https://")) {
-          setImageUrl(image);
+    loadCharacterSource(character).then(async source => {
+      if (!active) return;
+      if (source?.image) {
+        setImageUrl(source.image);
+        return;
+      }
+      try {
+        const wikiImage = await findWikiImage();
+        if (!active) return;
+        if (wikiImage) {
+          setImageUrl(wikiImage);
           return;
         }
-        const commonsImage = await findCommonsFallback();
-        if (commonsImage.startsWith("https://")) setImageUrl(commonsImage);
-        else setFailed(true);
-      })
-      .catch(async error => {
-        if (error.name === "AbortError") return;
-        try {
-          const commonsImage = await findCommonsFallback();
-          if (commonsImage.startsWith("https://")) setImageUrl(commonsImage);
-          else setFailed(true);
-        } catch {
-          setFailed(true);
-        }
-      });
-    return () => controller.abort();
-  }, [visible, character.wiki]);
+        const commons = new URL("https://commons.wikimedia.org/w/api.php");
+        commons.search = new URLSearchParams({
+          action: "query", format: "json", generator: "search",
+          gsrsearch: `${character.name} ${character.series}`,
+          gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo",
+          iiprop: "url", iiurlwidth: "480", origin: "*",
+        }).toString();
+        const response = await fetch(commons.toString(), { signal: controller.signal });
+        if (!response.ok) throw new Error("Commons lookup failed");
+        const data = await response.json();
+        const pages = Object.values(data?.query?.pages ?? {}) as Array<{ title?: string; imageinfo?: Array<{ thumburl?: string; url?: string }> }>;
+        const words = character.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(word => word.length > 2);
+        const match = pages.find(page => {
+          const filename = (page.title ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
+          return words.length > 0 && words.every(word => filename.includes(word));
+        });
+        const commonsImage = match?.imageinfo?.[0]?.thumburl ?? match?.imageinfo?.[0]?.url ?? "";
+        if (active && commonsImage.startsWith("https://")) setImageUrl(commonsImage);
+        else if (active) setFailed(true);
+      } catch {
+        if (active && !controller.signal.aborted) setFailed(true);
+      }
+    });
+    return () => { active = false; controller.abort(); };
+  }, [visible, character.id, character.wiki]);
 
   const initials = character.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
-  return <div ref={containerRef} className={`character-portrait relative flex items-center justify-center overflow-hidden rounded-xl border border-hairline bg-background ${className}`} title={imageUrl ? `Image from ${new URL(character.wiki).hostname}` : "Character image loading from the linked wiki"}>
-    {imageUrl && !failed
-      ? <img src={imageUrl} alt={character.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-contain object-center"/>
-      : <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-linear-to-br from-muted/80 to-background text-secondary">
-          <span className="font-display text-3xl tracking-widest">{initials}</span>
-          <span className="px-2 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{failed ? "Wiki image unavailable" : "Loading official / wiki image"}</span>
-        </div>}
+  return <div ref={containerRef} className={`character-portrait relative flex items-center justify-center overflow-hidden rounded-xl bg-muted/60 ${className}`}>
+    {imageUrl ? <img src={imageUrl} alt={character.name} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain"/> : <span className="font-display text-2xl font-black text-muted-foreground">{failed ? initials : "…"}</span>}
   </div>;
 }
 
