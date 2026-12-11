@@ -6,11 +6,11 @@ The current 120-character roster is a starter batch only. The goal is a broad, w
 
 - [ ] Naruto / Naruto Shippuden / Boruto
 - [ ] One Piece
-- [ ] Dragon Ball (original Dragon Ball, Z, Super, GT, and major films)
+- [x] Dragon Ball (initial 40-character in-game batch; original Dragon Ball, Z, Super and films still need full index review)
 - [ ] Bleach (including Ichigo Kurosaki's full cast across arcs)
-- [ ] Demon Slayer: Kimetsu no Yaiba
+- [x] Demon Slayer: Kimetsu no Yaiba (initial 44-character in-game batch; source index review ongoing)
 - [ ] My Hero Academia
-- [ ] Neon Genesis Evangelion and Rebuild
+- [x] Neon Genesis Evangelion and Rebuild (initial 27-character in-game batch; source index review ongoing)
 - [ ] Attack on Titan
 - [ ] Jujutsu Kaisen
 - [ ] Hunter x Hunter
@@ -55,3 +55,8 @@ Build dedicated rosters for romance and romantic-comedy series, not just action 
 6. Do not claim a franchise is complete while its source index still has unreviewed named entries.
 
 Some wikis include unnamed characters, one-off background entries, non-canon game characters, or duplicate category memberships. Those should be reviewed rather than blindly imported. The practical target is every identifiable named character in the selected canon/source scope.
+
+
+## Imported batch: 2026-12-11
+
+The in-game roster now includes an additional 196 entries across Dragon Ball (40), Demon Slayer (44), Neon Genesis Evangelion / Rebuild (27), Kaguya-sama: Love Is War (16), Horimiya (24), Toradora! (22), and Fruits Basket (23). This is a first curated batch for each franchise, not a completeness claim. Each entry has a stable ID, series, rank, wiki link, and a generated passive bonus (income or luck). All earlier characters also receive a passive bonus.
