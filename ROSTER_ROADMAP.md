@@ -4,19 +4,19 @@ The current 120-character roster is a starter batch only. The goal is a broad, w
 
 ## Priority franchises
 
-- [ ] Naruto / Naruto Shippuden / Boruto
-- [ ] One Piece
+- [ ] Naruto / Naruto Shippuden / Boruto (starter batch exists; supporting cast expansion still needed)
+- [ ] One Piece (starter batch exists; supporting cast expansion still needed)
 - [x] Dragon Ball (initial 40-character in-game batch; original Dragon Ball, Z, Super and films still need full index review)
-- [ ] Bleach (including Ichigo Kurosaki's full cast across arcs)
+- [ ] Bleach (starter batch exists; full cast across arcs still needs review)
 - [x] Demon Slayer: Kimetsu no Yaiba (initial 44-character in-game batch; source index review ongoing)
-- [ ] My Hero Academia
+- [ ] My Hero Academia (starter batch exists; supporting cast expansion still needed)
 - [x] Neon Genesis Evangelion and Rebuild (initial 27-character in-game batch; source index review ongoing)
-- [ ] Attack on Titan
-- [ ] Jujutsu Kaisen
-- [ ] Hunter x Hunter
-- [ ] Fairy Tail
-- [ ] Death Note
-- [ ] Tokyo Ghoul
+- [ ] Attack on Titan (starter batch exists; supporting cast expansion still needed)
+- [ ] Jujutsu Kaisen (starter batch exists; supporting cast expansion still needed)
+- [ ] Hunter x Hunter (starter batch exists; supporting cast expansion still needed)
+- [ ] Fairy Tail (starter batch exists; supporting cast expansion still needed)
+- [ ] Death Note (starter batch exists; supporting cast expansion still needed)
+- [ ] Tokyo Ghoul (starter batch exists; supporting cast expansion still needed)
 
 ## Romance anime and manga
 
@@ -28,22 +28,22 @@ Build dedicated rosters for romance and romantic-comedy series, not just action 
 - Toradora!
 - My Dress-Up Darling
 - Your Lie in April
-- Clannad
-- The Quintessential Quintuplets
-- Komi Can't Communicate
-- Maid Sama!
-- Ao Haru Ride
-- Lovely Complex
-- Nana
-- Wotakoi: Love Is Hard for Otaku
-- Rascal Does Not Dream
-- Insomniacs After School
-- Skip and Loafer
-- A Sign of Affection
-- Bloom Into You
-- Yona of the Dawn
-- Given
-- The Dangers in My Heart
+- [x] Clannad (initial 12-character batch; index review ongoing)
+- [x] The Quintessential Quintuplets (initial 10-character batch; index review ongoing)
+- [x] Komi Can't Communicate (initial 12-character batch; index review ongoing)
+- [x] Maid Sama! (initial 8-character batch; index review ongoing)
+- [x] Ao Haru Ride (initial 8-character batch; index review ongoing)
+- [x] Lovely Complex (initial 8-character batch; index review ongoing)
+- [x] Nana (initial 8-character batch; index review ongoing)
+- [x] Wotakoi: Love Is Hard for Otaku (initial 8-character batch; index review ongoing)
+- [x] Rascal Does Not Dream (initial 9-character batch; index review ongoing)
+- [x] Insomniacs After School (initial 8-character batch; index review ongoing)
+- [x] Skip and Loafer (initial 8-character batch; index review ongoing)
+- [x] A Sign of Affection (initial 8-character batch; index review ongoing)
+- [x] Bloom Into You (initial 8-character batch; index review ongoing)
+- [x] Yona of the Dawn (initial 10-character batch; index review ongoing)
+- [x] Given (initial 8-character batch; index review ongoing)
+- [x] The Dangers in My Heart (initial 8-character batch; index review ongoing)
 
 ## How completeness is tracked
 
@@ -60,3 +60,12 @@ Some wikis include unnamed characters, one-off background entries, non-canon gam
 ## Imported batch: 2026-12-11
 
 The in-game roster now includes an additional 196 entries across Dragon Ball (40), Demon Slayer (44), Neon Genesis Evangelion / Rebuild (27), Kaguya-sama: Love Is War (16), Horimiya (24), Toradora! (22), and Fruits Basket (23). This is a first curated batch for each franchise, not a completeness claim. Each entry has a stable ID, series, rank, wiki link, and a generated passive bonus (income or luck). All earlier characters also receive a passive bonus.
+
+
+## Imported batch: 2026-12-11 (second expansion)
+
+Added **305 named entries across 30 additional series**: My Dress-Up Darling, Your Lie in April, Clannad, The Quintessential Quintuplets, Komi Can't Communicate, Maid Sama!, Ao Haru Ride, Lovely Complex, Nana, Wotakoi, Rascal Does Not Dream, Insomniacs After School, Skip and Loafer, A Sign of Affection, Bloom Into You, Given, The Dangers in My Heart, Yona of the Dawn, Chainsaw Man, Spy x Family, Black Clover, One-Punch Man, Blue Lock, Haikyuu!!, Dr. Stone, Fullmetal Alchemist, Vinland Saga, Mob Psycho 100, Dandadan, and Frieren: Beyond Journey's End.
+
+Every roster entry now has an in-game profile description. Selected major characters have individually written summaries; remaining entries have an in-game franchise/rank profile blurb pending deeper biography research. Character cards and summon reveals display the descriptions directly. Individual character cards no longer link out to wiki pages; wiki metadata is retained only for portrait lookup. Wiki images remain best-effort and fall back to initials when unavailable.
+
+The game roster grows from 316 to **621 entries**. This remains a curated expansion, not a claim that all 30 series are complete.
