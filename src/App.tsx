@@ -68,6 +68,13 @@ const SOURCES = [
   { name: "Jujutsu Kaisen Wiki", count: "144 listed items", url: "https://jujutsu-kaisen.fandom.com/wiki/Category:Characters" },
   { name: "Hunterpedia", count: "Character index", url: "https://hunterxhunter.fandom.com/wiki/Category:Characters" },
   { name: "One Piece Wiki", count: "Character index", url: "https://onepiece.fandom.com/wiki/Category:Characters" },
+  { name: "Dragon Ball Wiki", count: "236 original DB entries; DBZ has a separate index", url: "https://dragonball.fandom.com/wiki/Category:DB_Characters" },
+  { name: "Demon Slayer Wiki", count: "Manga and anime character index", url: "https://kimetsu-no-yaiba.fandom.com/wiki/Characters" },
+  { name: "Evangelion Wiki", count: "58 core-series entries; broader media index is larger", url: "https://evangelion.fandom.com/wiki/Category:Neon_Genesis_Evangelion_characters" },
+  { name: "Kaguya-sama official character page", count: "Official series cast", url: "https://kaguyasama-anime.com/3rd/character/" },
+  { name: "Horimiya Wiki", count: "42 character pages", url: "https://horimiya.fandom.com/wiki/Category:Characters" },
+  { name: "Toradora Wiki", count: "26 character entries", url: "https://tora-dora.fandom.com/wiki/Category:Characters" },
+  { name: "Fruits Basket Wiki", count: "108 character entries", url: "https://fruitsbasket.fandom.com/wiki/Category:Characters" },
 ];
 
 const initial: Save = { coins: 2500, owned: {}, pulls: 0, team: [], lastRegenAt: Date.now() };
