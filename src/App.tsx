@@ -93,7 +93,32 @@ const baseRoster: Omit<Character, "bonus" | "description">[] = [
   ...makeBatch("golden","Golden Kamuy","golden-kamuy",["Saichi Sugimoto","Asirpa","Yoshitake Shiraishi","Hyakunosuke Ogata","Tokushiro Tsurumi","Genjiro Tanigaki","Shinpachi Nagakura","Toshizo Hijikata","Kiroranke","Inkarmat","Koito Otonoshin","Hajime Tsukishima","Tatsuma Ushiyama","Boutarou the Pirate","Kikuta Mokutarou"]),
   ...makeBatch("souleater","Soul Eater","souleater",["Maka Albarn","Soul Eater Evans","Black Star","Tsubaki Nakatsukasa","Death the Kid","Liz Thompson","Patty Thompson","Shinigami","Franken Stein","Medusa Gorgon","Crona","Mifune","Arachne Gorgon","Marie Mjolnir","Justin Law","Sid Barrett"]),
   ...makeBatch("gintama","Gintama","gintama",["Gintoki Sakata","Shinpachi Shimura","Kagura","Tae Shimura","Shinsuke Takasugi","Kotaro Katsura","Elizabeth","Kondo Isao","Toshiro Hijikata","Sougo Okita","Sagaru Yamazaki","Ayame Sarutobi","Tsukuyo","Hasegawa Taizou","Otose","Kyuubei Yagyuu","Kamui","Hedoro","Sakamoto Tatsuma","Nobume Imai"]),
-  ...makeBatch("hellsing","Hellsing","hellsing",["Alucard","Seras Victoria","Integra Hellsing","Alexander Anderson","Walter C. Dornez","Pip Bernadotte","The Captain","Enrico Maxwell","The Major","Schrodinger","Luke Valentine","Jan Valentine","Zorin Blitz","Tubalcain Alhambra"])
+  ...makeBatch("hellsing","Hellsing","hellsing",["Alucard","Seras Victoria","Integra Hellsing","Alexander Anderson","Walter C. Dornez","Pip Bernadotte","The Captain","Enrico Maxwell","The Major","Schrodinger","Luke Valentine","Jan Valentine","Zorin Blitz","Tubalcain Alhambra"]),
+  ...makeBatch("edgerunners","Cyberpunk: Edgerunners","cyberpunk-edgerunners",["David Martinez","Lucy Kushinada","Rebecca","Maine","Dorio","Kiwi","Pilar","Falco","Gloria Martinez","Faraday","Sasha Yakovleva"]),
+  ...makeBatch("ngnl","No Game No Life","no-game-no-life",["Sora","Shiro","Stephanie Dola","Jibril","Feel Nilvalen","Izuna Hatsuse","Tet","Chlammy Zell","Miko","Plum"]),
+  ...makeBatch("prisonschool","Prison School","prison-school",["Kiyoshi Fujino","Takehito Morokuzu","Shingo Wakamoto","Joji Nezu","Reiji Ando","Mari Kurihara","Meiko Shiraki","Hana Midorikawa","Chiyo Kurihara","Kate Takenomiya"]),
+  ...makeBatch("assclass","Assassination Classroom","ansatsu-kyoushitsu",["Koro-sensei","Nagisa Shiota","Karma Akabane","Kaede Kayano","Irina Jelavic","Tadaomi Karasuma","Terasaka","Rio Nakamura","Yuma Isogai","Manami Okuda","Gakushu Asano","Itona Horibe","Ritsu","Aguri Yukimura"]),
+  ...makeBatch("nagatoro","Don't Toy with Me, Miss Nagatoro","ijiranaide-nagatoro-san",["Hayase Nagatoro","Naoto Hachioji","Maki Gamou","Yoshi","Sakura","Sana Sunomiya","Orihara","Misaki Nagatoro"]),
+  ...makeBatch("uzaki","Uzaki-chan Wants to Hang Out!","uzaki-chan-wa-asobitai",["Hana Uzaki","Shinichi Sakurai","Ami Asai","Itsuhito Sakaki","Tsuki Uzaki","Fujio Uzaki","Yanagi Uzaki","Kiri Uzaki"]),
+  ...makeBatch("married","More Than a Married Couple, But Not Lovers","fuufu-ijou-koibito-miman",["Jiro Yakuin","Akari Watanabe","Shiori Sakurazaka","Minami Tenjin","Sachi Takamiya","Natsumi Ohashi","Mei Hamano","Sadaharu Kamo"]),
+  ...makeBatch("alya","Alya Sometimes Hides Her Feelings in Russian","tokidoki-bosotto-roshia-go-de-dereru-tonari-no-alya-san",["Alisa Mikhailovna Kujou","Masachika Kuze","Yuki Suou","Mariya Mikhailovna Kujou","Ayano Kimishima","Takeshi Maruyama","Hikaru Kiyomiya","Chisaki Sarashina"]),
+  ...makeBatch("fragrant","The Fragrant Flower Blooms with Dignity","kaoru-hana-wa-rin-to-saku",["Rintaro Tsumugi","Kaoruko Waguri","Shohei Usami","Saku Natsusawa","Ayato Yorita","Subaru Hoshina","Madoka Yuzuhara","Satsuki Tsumugi"]),
+  ...makeBatch("sakamoto","Sakamoto Days","sakamoto-days",["Taro Sakamoto","Shin Asakura","Lu Shaotang","Aoi Sakamoto","Hana Sakamoto","Heisuke Mashimo","Yoichi Nagumo","Shishiba","Osaragi","Hyo","Takamura","Gaku","Uzuki","Kindaka","Akira Akao","Kashima"]),
+  ...makeBatch("promised","The Promised Neverland","yakusoku-no-neverland",["Emma","Norman","Ray","Isabella","Sister Krone","Don","Gilda","Phil","Peter Ratri","Sonju","Mujika","Yugo","Lucas","Zazie"]),
+  ...makeBatch("beastars","Beastars","beastars",["Legoshi","Haru","Louis","Juno","Jack","Bill","Gohin","Pina","Riz","Tem","Dolph","Els","Free","Ibuki"]),
+  ...makeBatch("callnight","Call of the Night","yofukashi-no-uta",["Ko Yamori","Nazuna Nanakusa","Akira Asai","Seri Kikyo","Niko Hirata","Midori Kohakobe","Mahiru Seki","Anko Uguisu","Kiyosumi Shirakawa","Kabura Honda"]),
+  ...makeBatch("bocchi","Bocchi the Rock!","bocchi-the-rock",["Hitori Gotoh","Nijika Ijichi","Ryo Yamada","Ikuyo Kita","Seika Ijichi","Kikuri Hiroi","PA-san","Futari Gotoh"]),
+  ...makeBatch("sao","Sword Art Online","sword-art-online",["Kirito","Asuna","Sinon","Leafa","Yui","Klein","Agil","Lisbeth","Silica","Eugeo","Alice Zuberg","Yuuki Konno","Kikuoka Seijirou","Administrator","Heathcliff","Argo","Ronye Arabel","Tiese Shtolienen"]),
+  ...makeBatch("urusei","Urusei Yatsura","urusei-yatsura",["Lum","Ataru Moroboshi","Shinobu Miyake","Shutaro Mendo","Cherry","Sakura","Ran","Benten","Oyuki","Ten","Ryunosuke Fujinami","Ryunosuke's Father","Kurama","Rei","Tobimaro Mizunokoji"]),
+  ...makeBatch("ghibli-spirited","Spirited Away","spirited-away",["Chihiro Ogino","Haku","Yubaba","Zeniba","Lin","Kamaji","No-Face","Boh"]),
+  ...makeBatch("ghibli-totoro","My Neighbor Totoro","my-neighbor-totoro",["Satsuki Kusakabe","Mei Kusakabe","Tatsuo Kusakabe","Yasuko Kusakabe","Totoro","Catbus","Granny"]),
+  ...makeBatch("ghibli-mononoke","Princess Mononoke","princess-mononoke",["Ashitaka","San","Lady Eboshi","Jigo","Moro","Okkoto","Kohroku","Toki"]),
+  ...makeBatch("ghibli-howls","Howl's Moving Castle","howls-moving-castle",["Sophie Hatter","Howl Jenkins Pendragon","Calcifer","Markl","Witch of the Waste","Madame Suliman","Lettie Hatter"]),
+  ...makeBatch("ghibli-kiki","Kiki's Delivery Service","kikis-delivery-service",["Kiki","Jiji","Tombo","Osono","Ursula","Kokiri","Fukuo"]),
+  ...makeBatch("ghibli-nausicaa","Nausicaä of the Valley of the Wind","nausicaa-of-the-valley-of-the-wind",["Nausicaä","Lord Yupa","Kushana","Asbel","Mito","Obaba","Teto"]),
+  ...makeBatch("ghibli-ponyo","Ponyo","ponyo",["Ponyo","Sosuke","Lisa","Koichi","Fujimoto","Gran Mamare"]),
+  ...makeBatch("ghibli-laputa","Castle in the Sky","castle-in-the-sky",["Sheeta","Pazu","Dola","Muska","Uncle Pom","Louis","Charles","Henri"])
+
 ];
 const CHARACTER_BIOS: Record<string, string> = {
   "Marin Kitagawa": "An outgoing cosplayer whose love of craftsmanship and characters brings her together with reserved dollmaker Wakana Gojo.",
