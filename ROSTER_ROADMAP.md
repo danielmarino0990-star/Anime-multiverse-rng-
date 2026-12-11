@@ -74,3 +74,8 @@ The game roster grows from 316 to **621 entries**. This remains a curated expans
 ## Imported batch: 2026-12-11 (third expansion)
 
 Added **268 additional supporting-cast entries** across seven major franchises: Naruto (45), One Piece (48), My Hero Academia (36), Bleach (37), Jujutsu Kaisen (32), Attack on Titan (31), and Hunter x Hunter (39). This batch prioritizes named classmates, squad members, captains, villains, family members, and later-arc characters. It is an expansion pass, not a completeness claim; the source indexes still need systematic review and deduplication.
+
+
+## Imported batch: 2026-12-11 (fourth expansion)
+
+Added **175 roster entries**: all 38 girlfriends introduced in *The 100 Girlfriends Who Really, Really, Really, Really, Really Love You*, plus Rentarou Aijou; 55 JoJo's Bizarre Adventure characters spanning Parts 1–9; and five additional series: Dorohedoro (16), Golden Kamuy (15), Soul Eater (16), Gintama (20), and Hellsing (14). This is a curated character batch, not a claim that the franchises are complete. The 100 Girlfriends count follows the manga's 38th introduced girlfriend at this snapshot; future introductions should be added in later batches.
