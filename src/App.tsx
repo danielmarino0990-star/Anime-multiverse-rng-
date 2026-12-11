@@ -233,7 +233,7 @@ function jikanRequest(url: string) {
 }
 
 function normalizeCharacterName(value: string) {
-  return value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 function loadCharacterSource(character: Character): Promise<CharacterSourceData | null> {
@@ -254,7 +254,7 @@ function loadCharacterSource(character: Character): Promise<CharacterSourceData 
       const detail = await jikanRequest(`https://api.jikan.moe/v4/characters/${match.mal_id}/full`);
       const item = detail?.data;
       if (!item) return null;
-      const about = String(item.about ?? "").replace(/\\r/g, "").replace(/\\n{3,}/g, "\\n\\n").trim();
+      const about = String(item.about ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
       const image = item.images?.webp?.image_url ?? item.images?.jpg?.image_url ?? "";
       const usableAbout = about.length > 45 ? about : "";
       const usableImage = typeof image === "string" && image.startsWith("https://") ? image : "";
@@ -351,7 +351,7 @@ function CharacterPortrait({ character, className = "" }: { character: Character
         if (!response.ok) throw new Error("Commons lookup failed");
         const data = await response.json();
         const pages = Object.values(data?.query?.pages ?? {}) as Array<{ title?: string; imageinfo?: Array<{ thumburl?: string; url?: string }> }>;
-        const words = character.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\\s+/).filter(word => word.length > 2);
+        const words = character.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(word => word.length > 2);
         const match = pages.find(page => {
           const filename = (page.title ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
           return words.length > 0 && words.every(word => filename.includes(word));
@@ -366,10 +366,24 @@ function CharacterPortrait({ character, className = "" }: { character: Character
     return () => { active = false; controller.abort(); };
   }, [visible, character.id, character.wiki]);
 
-  const initials = character.name.split(/\\s+/).slice(0, 2).map(part => part[0]).join("");
+  const initials = character.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
   return <div ref={containerRef} className={`character-portrait relative flex items-center justify-center overflow-hidden rounded-xl bg-muted/60 ${className}`}>
     {imageUrl ? <img src={imageUrl} alt={character.name} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain"/> : <span className="font-display text-2xl font-black text-muted-foreground">{failed ? initials : "…"}</span>}
   </div>;
+}
+
+const initial: Save = { coins: 2500, owned: {}, pulls: 0, team: [], lastRegenAt: Date.now() };
+function rollRank(luckBonus = 0): Rank {
+  const weights = {...RATES, Rare:RATES.Rare*(1+luckBonus/100), Epic:RATES.Epic*(1+luckBonus*1.25/100), Legendary:RATES.Legendary*(1+luckBonus*1.5/100), Mythic:RATES.Mythic*(1+luckBonus*2/100)};
+  const totalWeight = Object.values(weights).reduce((sum,value)=>sum+value,0);
+  const n = Math.random() * totalWeight;
+  let total = 0;
+  for (const rank of [...RANKS].reverse()) { total += weights[rank]; if (n < total) return rank; }
+  return "Common";
+}
+function loadSave(): Save {
+  try { const raw = localStorage.getItem("anime-multiverse-save-v1"); if (raw) { const parsed=JSON.parse(raw); return {...initial,...parsed,team:Array.isArray(parsed.team)?parsed.team:[],lastRegenAt:Number(parsed.lastRegenAt??Date.now())}; } } catch { /* use fresh save */ }
+  return initial;
 }
 
 export default function App() {
