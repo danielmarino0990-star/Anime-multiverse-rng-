@@ -126,10 +126,10 @@ const baseRoster: Omit<Character, "bonus" | "description">[] = [
   ...makeBatch("gurren","Gurren Lagann","gurrenlagann",["Simon","Kamina","Yoko Littner","Nia Teppelin","Viral","Lordgenome","Boota","Rossiu Adai","Kitt an","Dayakka"]),
   ...makeBatch("durarara","Durarara!!","durarara",["Mikado Ryuugamine","Masaomi Kida","Anri Sonohara","Izaya Orihara","Shizuo Heiwajima","Celty Sturluson","Shinra Kishitani","Kyohei Kadota","Erika Karisawa","Walker Yumasaki","Simon Brezhnev","Namie Yagiri"]),
   ...makeBatch("blacklagoon","Black Lagoon","blacklagoon",["Rokuro Okajima","Revy","Dutch","Benny","Balalaika","Boris","Roberta","Eda","Shenhua","Lotton the Wizard"]),
-  ...makeBatch("trigun","Trigun","trigun",["Vash the Stampede","Nicholas D. Wolfwood","Meryl Stryfe","Milly Thompson","Knives Millions","Legato Bluesummers","Millions Knives","Zazie the Beast","Chapel the Evergreen","Livio the Double Fang"]),
+  ...makeBatch("trigun","Trigun","trigun",["Vash the Stampede","Nicholas D. Wolfwood","Meryl Stryfe","Milly Thompson","Millions Knives","Legato Bluesummers","Zazie the Beast","Chapel the Evergreen","Livio the Double Fang"]),
   ...makeBatch("monster","Monster","monster",["Kenzo Tenma","Johan Liebert","Nina Fortner","Heinrich Lunge","Dieter","Eva Heinemann","Rudy Gillen","Wolfgang Grimmer","Roberto","Dr. Reichwein"]),
   ...makeBatch("higurashi","Higurashi When They Cry","higurashi",["Keiichi Maebara","Rena Ryugu","Mion Sonozaki","Shion Sonozaki","Rika Furude","Satoko Hojo","Hanyuu","Satoshi Hojo","Miyo Takano","Kyosuke Irie","Jiro Tomitake","Oryo Sonozaki"]),
-  ...makeBatch("umineko","Umineko When They Cry","umineko",["Battler Ushiromiya","Beatrice","Maria Ushiromiya","Jessica Ushiromiya","George Ushiromiya","Rosa Ushiromiya","Eva Ushiromiya","Krauss Ushiromiya","Natsuhi Ushiromiya","Kinzo Ushiromiya","Shannon","Kan on"]);
+  ...makeBatch("umineko","Umineko When They Cry","umineko",["Battler Ushiromiya","Beatrice","Maria Ushiromiya","Jessica Ushiromiya","George Ushiromiya","Rosa Ushiromiya","Eva Ushiromiya","Krauss Ushiromiya","Natsuhi Ushiromiya","Kinzo Ushiromiya","Shannon","Kanon"]);
 
 ];
 const CHARACTER_BIOS: Record<string, string> = {
