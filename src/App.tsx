@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Dices, Heart, Search, Sparkles } from "lucide-react";
 
 type Rank = "Common" | "Rare" | "Epic" | "Legendary" | "Mythic";
-type Character = { id: string; name: string; series: string; rank: Rank; wiki: string };
-type Save = { coins: number; owned: Record<string, number>; pulls: number; lastRegenAt?: number };
+type Bonus = { type: "income" | "luck"; value: number };
+type Character = { id: string; name: string; series: string; rank: Rank; wiki: string; bonus: Bonus };
+type Save = { coins: number; owned: Record<string, number>; pulls: number; team: string[]; lastRegenAt?: number };
 type Reveal = Character & { wasOwned: boolean };
 
 const RATES: Record<Rank, number> = { Common: 62, Rare: 25, Epic: 10, Legendary: 2.7, Mythic: 0.3 };
 const RANKS: Rank[] = ["Mythic", "Legendary", "Epic", "Rare", "Common"];
 const WIKI = (slug: string, title: string) => `https://${slug}.fandom.com/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`;
-const roster: Character[] = [
+const makeBatch = (prefix: string, series: string, slug: string, names: string[]): Omit<Character, "bonus">[] => names.map((name,i)=>({id:prefix+"-"+i,name,series,rank:(i<5?"Legendary":i<13?"Epic":i<21?"Rare":"Common") as Rank,wiki:WIKI(slug,name)}));
+const baseRoster: Omit<Character, "bonus">[] = [
   ...[
     "Monkey D. Luffy","Roronoa Zoro","Nami","Usopp","Sanji","Tony Tony Chopper","Nico Robin","Franky","Brook","Jinbe","Portgas D. Ace","Trafalgar D. Water Law","Shanks","Boa Hancock","Donquixote Doflamingo","Kaido"
   ].map((name,i)=>({id:"op-"+i,name,series:"One Piece",rank:(i<4?"Legendary":i<10?"Epic":i<14?"Rare":"Common") as Rank,wiki:WIKI("onepiece",name)})),
@@ -40,7 +42,20 @@ const roster: Character[] = [
   ...[
     "Gon Freecss","Killua Zoldyck","Kurapika","Leorio Paradinight","Hisoka Morow","Chrollo Lucilfer","Meruem","Biscuit Krueger","Isaac Netero","Neferpitou"
   ].map((name,i)=>({id:"hxh-"+i,name,series:"Hunter x Hunter",rank:(i<4?"Legendary":i<7?"Epic":"Rare") as Rank,wiki:WIKI("hunterxhunter",name)})),
+  ...makeBatch("db","Dragon Ball","dragonball",["Goku","Vegeta","Gohan","Piccolo","Krillin","Bulma","Chi-Chi","Trunks","Goten","Frieza","Cell","Majin Buu","Android 17","Android 18","Beerus","Whis","Broly","Bardock","Raditz","Nappa","Tien Shinhan","Yamcha","Master Roshi","King Piccolo","Launch","Videl","Pan","Jiren","Hit","Goku Black","Zamasu","Android 16","Future Gohan","Cabba","Caulifla","Kale","Gogeta","Vegito","King Kai","Dende"]),
+  ...makeBatch("ds","Demon Slayer","kimetsu-no-yaiba",["Tanjiro Kamado","Nezuko Kamado","Zenitsu Agatsuma","Inosuke Hashibira","Kanao Tsuyuri","Genya Shinazugawa","Giyu Tomioka","Shinobu Kocho","Kyojuro Rengoku","Tengen Uzui","Mitsuri Kanroji","Muichiro Tokito","Obanai Iguro","Sanemi Shinazugawa","Gyomei Himejima","Kagaya Ubuyashiki","Muzan Kibutsuji","Kokushibo","Doma","Akaza","Hantengu","Gyokko","Gyutaro","Daki","Rui","Enmu","Yoriichi Tsugikuni","Kanae Kocho","Aoi Kanzaki","Hotaru Haganezuka","Tamayo","Yushiro","Sakonji Urokodaki","Jigoro Kuwajima","Kaigaku","Kiriya Ubuyashiki","Amane Ubuyashiki","Murata","Senjuro Rengoku","Hinatsuru","Makio","Suma","Chachamaru","Kotetsu"]),
+  ...makeBatch("eva","Neon Genesis Evangelion","evangelion",["Shinji Ikari","Rei Ayanami","Asuka Langley Soryu","Asuka Shikinami Langley","Misato Katsuragi","Kaworu Nagisa","Gendo Ikari","Ritsuko Akagi","Ryoji Kaji","Toji Suzuhara","Kensuke Aida","Hikari Horaki","Maya Ibuki","Makoto Hyuga","Shigeru Aoba","Kozo Fuyutsuki","Yui Ikari","Naoko Akagi","Keel Lorenz","Pen Pen","Mari Makinami Illustrious","Kyoko Zeppelin Soryu","Sachiel","Ramiel","Lilith","Adam","Sakura Suzuhara"]),
+  ...makeBatch("kaguya","Kaguya-sama: Love Is War","kaguyasama-wa-kokurasetai",["Kaguya Shinomiya","Miyuki Shirogane","Chika Fujiwara","Yu Ishigami","Miko Iino","Ai Hayasaka","Kei Shirogane","Kobachi Osaragi","Nagisa Kashiwagi","Tsubasa Tanuma","Maki Shijo","Papagane","Un'yo Shinomiya","Oko Shinomiya","Karen Kino","Erika Kose"]),
+  ...makeBatch("hori","Horimiya","horimiya",["Kyouko Hori","Izumi Miyamura","Yuki Yoshikawa","Tooru Ishikawa","Shuu Iura","Kakeru Sengoku","Remi Ayasaki","Sakura Kouno","Akane Yanagi","Honoka Sawada","Kouichi Shindou","Souta Hori","Kyousuke Hori","Yuriko Hori","Motoko Iura","Chika Ichijou","Makio Tanihara","Aoi Kitahara","Iori Miyamura","Reiko Terajima","Shin Yasuda","Yuuna Okuyama","Taiki Mizouchi","Ichirou Watabe"]),
+  ...makeBatch("toradora","Toradora!","tora-dora",["Taiga Aisaka","Ryuuji Takasu","Minori Kushieda","Yuusaku Kitamura","Ami Kawashima","Yasuko Takasu","Yuri Koigakubo","Sumire Kanou","Inko","Maya Kihara","Kouji Haruta","Hisamitsu Noto","Nanako Kashii","Sakura Kanou","Sena Hamada","Kuroma","Rikurou Aisaka","Yuriko Mitsui","Kouta Tomiie","Yuu Aisaka","Seiji Takasu","Sonoko Takasu"]),
+  ...makeBatch("fruits","Fruits Basket","fruitsbasket",["Tohru Honda","Yuki Sohma","Kyo Sohma","Shigure Sohma","Akito Sohma","Momiji Sohma","Hatsuharu Sohma","Kisa Sohma","Hiro Sohma","Ritsu Sohma","Ayame Sohma","Hatori Sohma","Kureno Sohma","Kagura Sohma","Rin Sohma","Arisa Uotani","Saki Hanajima","Kyoko Honda","Kazuma Sohma","Machi Kuragi","Mina Sohma","Ren Sohma","Mitsuru"])
 ];
+const roster: Character[] = baseRoster.map((character,index)=>{
+  const rankPower = ({Common:0,Rare:1,Epic:2,Legendary:3,Mythic:4} as Record<Rank,number>)[character.rank];
+  const value = Number((1 + (index % 4) * 0.5 + rankPower * 0.25).toFixed(1));
+  const hash = [...character.id].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+  return {...character,bonus:{type:hash%2===0?"income":"luck",value}};
+});
 
 const SOURCES = [
   { name: "Narutopedia", count: "1,457 listed items", url: "https://naruto.fandom.com/wiki/Category:Characters" },
@@ -55,15 +70,17 @@ const SOURCES = [
   { name: "One Piece Wiki", count: "Character index", url: "https://onepiece.fandom.com/wiki/Category:Characters" },
 ];
 
-const initial: Save = { coins: 2500, owned: {}, pulls: 0, lastRegenAt: Date.now() };
-function rollRank(): Rank {
-  const n = Math.random() * 100;
+const initial: Save = { coins: 2500, owned: {}, pulls: 0, team: [], lastRegenAt: Date.now() };
+function rollRank(luckBonus = 0): Rank {
+  const weights = {...RATES, Rare:RATES.Rare*(1+luckBonus/100), Epic:RATES.Epic*(1+luckBonus/100), Legendary:RATES.Legendary*(1+luckBonus/100), Mythic:RATES.Mythic*(1+luckBonus/100)};
+  const totalWeight = Object.values(weights).reduce((sum,value)=>sum+value,0);
+  const n = Math.random() * totalWeight;
   let total = 0;
-  for (const rank of [...RANKS].reverse()) { total += RATES[rank]; if (n < total) return rank; }
+  for (const rank of [...RANKS].reverse()) { total += weights[rank]; if (n < total) return rank; }
   return "Common";
 }
 function loadSave(): Save {
-  try { const raw = localStorage.getItem("anime-multiverse-save-v1"); if (raw) return { ...initial, ...JSON.parse(raw), lastRegenAt: Number(JSON.parse(raw).lastRegenAt ?? Date.now()) }; } catch { /* use fresh save */ }
+  try { const raw = localStorage.getItem("anime-multiverse-save-v1"); if (raw) { const parsed=JSON.parse(raw); return {...initial,...parsed,team:Array.isArray(parsed.team)?parsed.team:[],lastRegenAt:Number(parsed.lastRegenAt??Date.now())}; } } catch { /* use fresh save */ }
   return initial;
 }
 
@@ -72,11 +89,14 @@ export default function App() {
   const [ready,setReady] = useState(false);
   const [search,setSearch] = useState("");
   const [series,setSeries] = useState("All series");
-  const [tab,setTab] = useState<"summon"|"collection"|"sources">("summon");
+  const [tab,setTab] = useState<"summon"|"collection"|"team"|"sources">("summon");
   const [reveals,setReveals] = useState<Reveal[]>([]);
   const [revealPhase,setRevealPhase] = useState<"charge"|"burst"|"reveal">("charge");
   const [revealedCount,setRevealedCount] = useState(0);
   const orderedReveals = useMemo(()=>[...reveals].sort((a,b)=>RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)),[reveals]);
+  const activeTeam = useMemo(()=>roster.filter(c=>save.team.includes(c.id)&&save.owned[c.id]),[save.team,save.owned]);
+  const incomeBonus = activeTeam.filter(c=>c.bonus.type==="income").reduce((sum,c)=>sum+c.bonus.value,0);
+  const luckBonus = activeTeam.filter(c=>c.bonus.type==="luck").reduce((sum,c)=>sum+c.bonus.value,0);
   useEffect(()=>{
     if(!reveals.length)return;
     setRevealPhase("charge");setRevealedCount(0);
@@ -90,7 +110,7 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[revealPhase,revealedCount,orderedReveals.length]);
   useEffect(()=>{setSave(loadSave());setReady(true);},[]);
-  useEffect(()=>{if(!ready)return;const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/30000);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*30000};}),10000);return()=>window.clearInterval(timer);},[ready]);
+  useEffect(()=>{if(!ready)return;const interval=30000/(1+incomeBonus/100);const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/interval);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*interval};}),5000);return()=>window.clearInterval(timer);},[ready,incomeBonus]);
   useEffect(()=>{if(ready) localStorage.setItem("anime-multiverse-save-v1",JSON.stringify(save));},[save,ready]);
   const seriesList = useMemo(()=>["All series",...Array.from(new Set(roster.map(c=>c.series))).sort()],[ ]);
   const ownedCount = Object.keys(save.owned).filter(id=>save.owned[id]>0).length;
@@ -100,7 +120,7 @@ export default function App() {
     if(save.coins<cost) return;
     const pulled:Character[]=[];
     for(let i=0;i<count;i++){
-      const rank=rollRank();
+      const rank=rollRank(luckBonus);
       const pool=roster.filter(c=>c.rank===rank);
       pulled.push(pool[Math.floor(Math.random()*pool.length)]??roster[0]);
     }
@@ -120,21 +140,21 @@ export default function App() {
       <p className="text-xs font-bold tracking-[0.2em] text-muted-foreground">INDEPENDENT GAME</p>
       <p className="mt-5 label-caps text-secondary">Cross-world character acquisition</p>
       <h1 className="mt-2 font-display text-3xl tracking-wide sm:text-5xl">ANIME MULTIVERSE</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">An interdimensional character archive. Recruit fighters, strategists and icons from ten worlds, then build a collection that spans entire universes. This is the opening roster batch; expansion is ongoing.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">An interdimensional character archive. Recruit fighters, strategists, pilots and romantic icons across action and romance worlds. Build a collection, then assemble a five-character squad whose passive abilities improve your income or summon luck.</p>
       <div className="mt-6 grid grid-cols-3 gap-2">
-        <div className="stat-panel rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Coins</p><p className="mt-1 font-display text-2xl">{save.coins.toLocaleString()}</p></div>
+        <div className="stat-panel rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Coins</p><p className="mt-1 font-display text-2xl">{save.coins.toLocaleString()}</p><p className="mt-1 text-[10px] text-secondary">+{incomeBonus.toFixed(1)}% team income</p></div>
         <div className="rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Collected</p><p className="mt-1 font-display text-2xl">{ownedCount}/{roster.length}</p></div>
         <div className="rounded-2xl bg-background/70 p-3"><p className="label-caps text-muted-foreground">Pulls</p><p className="mt-1 font-display text-2xl">{save.pulls.toLocaleString()}</p></div>
       </div>
     </div>
     <div className="section-tabs mb-5 flex flex-wrap gap-2">
-      {(["summon","collection","sources"] as const).map(t=><button key={t} onClick={()=>setTab(t)} className={`tab-button rounded-full px-4 py-2 text-xs font-black capitalize ${tab===t?"bg-primary text-primary-foreground":"border border-hairline bg-card text-muted-foreground"}`}>{t==="sources"?"Wiki sources":t}</button>)}
+      {(["summon","collection","team","sources"] as const).map(t=><button key={t} onClick={()=>setTab(t)} className={`tab-button rounded-full px-4 py-2 text-xs font-black capitalize ${tab===t?"bg-primary text-primary-foreground":"border border-hairline bg-card text-muted-foreground"}`}>{t==="sources"?"Wiki sources":t==="team"?"My team":t}</button>)}
     </div>
     {tab==="summon"&&<section className="content-panel rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex items-center gap-2"><Dices className="size-5 text-primary"/><h2 className="font-display text-2xl">MULTIVERSE SUMMON</h2></div>
-      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins also regenerate by 1 every 30 seconds, up to 5,000.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate every 30 seconds (up to 5,000). Your active team speeds up income and improves the odds of higher ranks.</p>
       <div className="mt-5 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="summon-button rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="summon-button summon-button-secondary rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div><p className="mt-3 text-xs text-secondary">Active team luck: +{luckBonus.toFixed(1)}% weighting to Rare and above (odds are normalized).</p>
       
     </section>}
     {tab==="collection"&&<section><div className="mb-4 flex flex-wrap gap-2"><label className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-hairline bg-card px-3"><Search className="size-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search character..." className="w-full bg-transparent py-2 text-sm outline-none"/></label><select value={series} onChange={e=>setSeries(e.target.value)} className="rounded-xl border border-hairline bg-card px-3 py-2 text-sm">{seriesList.map(s=><option key={s}>{s}</option>)}</select></div><p className="mb-3 text-xs text-muted-foreground">{filtered.length} characters · {ownedCount} collected</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{filtered.map(c=>{const copies=save.owned[c.id]??0;return <a key={c.id} href={c.wiki} target="_blank" rel="noreferrer" className={`rounded-2xl border p-3 ${copies?"border-primary/40 bg-primary/5":"border-hairline bg-card opacity-75"}`}><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black uppercase text-secondary">{c.rank}</span><span className="text-xs font-bold">{copies? `×${copies}`:"???"}</span></div><p className="mt-2 font-bold">{copies?c.name:"Undiscovered"}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p></a>})}</div></section>}
