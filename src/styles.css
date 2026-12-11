@@ -673,3 +673,28 @@ body::before { display: none; }
   .reveal-card { animation: none; opacity: 1; transform: none; }
   .reveal-mythic::before, .reveal-legendary::before { animation: none; }
 }
+
+
+/* Summon sequence inspired by the 100 Hearts heart-charge / rarity-burst reveal. */
+.summon-overlay { background: oklch(0.075 0.012 255 / 97%); backdrop-filter: blur(14px); }
+.summon-heart-stage { isolation: isolate; }
+.summon-ring { border-color: oklch(0.76 0.13 78 / 72%); animation: amx-ring-out 1.15s ease-out infinite; }
+.summon-ring-delay { animation-delay: .55s; border-color: oklch(0.79 0.13 190 / 55%); }
+.summon-heart-icon { color: oklch(0.78 0.13 78); animation: amx-heart-charge 1.5s ease-in-out infinite; filter: drop-shadow(0 0 16px oklch(0.76 0.13 78 / 45%)); }
+.summon-heart-fill { color: oklch(0.78 0.13 78); fill: oklch(0.78 0.13 78); clip-path: inset(100% 0 0 0); animation: amx-heart-fill 1.5s ease-in-out infinite; filter: drop-shadow(0 0 22px oklch(0.76 0.13 78 / 75%)); }
+@keyframes amx-heart-charge { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes amx-heart-fill { 0% { clip-path: inset(100% 0 0 0); } 70%,100% { clip-path: inset(0 0 0 0); } }
+@keyframes amx-ring-out { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.5); } }
+.summon-burst { z-index: 4; animation: amx-burst .8s ease-out both; }
+.summon-burst-common { background: oklch(0.76 0.015 245); }
+.summon-burst-rare { background: oklch(0.78 0.13 190); }
+.summon-burst-epic { background: oklch(0.68 0.18 295); }
+.summon-burst-legendary { background: oklch(0.86 0.16 85); }
+.summon-burst-mythic { background: linear-gradient(115deg, oklch(0.78 0.18 25), oklch(0.88 0.16 85), oklch(0.78 0.16 190), oklch(0.7 0.17 295)); }
+@keyframes amx-burst { 0% { opacity: 0; clip-path: circle(0% at 50% 45%); } 35% { opacity: 1; } 100% { opacity: 0; clip-path: circle(150% at 50% 45%); } }
+.summon-results { box-shadow: 0 24px 90px -38px #000, inset 0 1px 0 oklch(1 0 0 / 4%); }
+.summon-card-flip { animation: amx-card-flip .58s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes amx-card-flip { from { opacity: 0; transform: perspective(700px) rotateY(110deg) scale(.6) translateY(14px); filter: brightness(1.8); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1) translateY(0); filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .summon-ring, .summon-heart-icon, .summon-heart-fill, .summon-card-flip, .summon-burst { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
