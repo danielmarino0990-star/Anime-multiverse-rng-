@@ -110,7 +110,6 @@ const baseRoster: Omit<Character, "bonus" | "description">[] = [
   ...makeBatch("bocchi","Bocchi the Rock!","bocchi-the-rock",["Hitori Gotoh","Nijika Ijichi","Ryo Yamada","Ikuyo Kita","Seika Ijichi","Kikuri Hiroi","PA-san","Futari Gotoh"]),
   ...makeBatch("sao","Sword Art Online","sword-art-online",["Kirito","Asuna","Sinon","Leafa","Yui","Klein","Agil","Lisbeth","Silica","Eugeo","Alice Zuberg","Yuuki Konno","Kikuoka Seijirou","Administrator","Heathcliff","Argo","Ronye Arabel","Tiese Shtolienen"]),
   ...makeBatch("urusei","Urusei Yatsura","urusei-yatsura",["Lum","Ataru Moroboshi","Shinobu Miyake","Shutaro Mendo","Cherry","Sakura","Ran","Benten","Oyuki","Ten","Ryunosuke Fujinami","Ryunosuke's Father","Kurama","Rei","Tobimaro Mizunokoji"]),
-  ...makeBatch("rascal2","Rascal Does Not Dream","seishun-buta-yarou",["Sakuta Azusagawa","Tomoe Koga","Rio Futaba","Nodoka Toyohama","Shoko Makinohara","Ikumi Akagi","Sara Himeji"]),
   ...makeBatch("ghibli-spirited","Spirited Away","spirited-away",["Chihiro Ogino","Haku","Yubaba","Zeniba","Lin","Kamaji","No-Face","Boh"]),
   ...makeBatch("ghibli-totoro","My Neighbor Totoro","my-neighbor-totoro",["Satsuki Kusakabe","Mei Kusakabe","Tatsuo Kusakabe","Yasuko Kusakabe","Totoro","Catbus","Granny"]),
   ...makeBatch("ghibli-mononoke","Princess Mononoke","princess-mononoke",["Ashitaka","San","Lady Eboshi","Jigo","Moro","Okkoto","Kohroku","Toki"]),
