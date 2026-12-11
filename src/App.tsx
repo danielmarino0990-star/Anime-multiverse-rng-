@@ -412,7 +412,7 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[revealPhase,revealedCount,orderedReveals.length]);
   useEffect(()=>{setSave(loadSave());setReady(true);},[]);
-  useEffect(()=>{if(!ready)return;const interval=10000/(1+incomeBonus/100);const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/interval);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*interval};}),5000);return()=>window.clearInterval(timer);},[ready,incomeBonus]);
+  useEffect(()=>{if(!ready)return;const interval=1000/(1+incomeBonus/100);const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/interval);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*interval};}),5000);return()=>window.clearInterval(timer);},[ready,incomeBonus]);
   useEffect(()=>{if(ready) localStorage.setItem("anime-multiverse-save-v1",JSON.stringify(save));},[save,ready]);
   const seriesList = useMemo(()=>["All series",...Array.from(new Set(roster.map(c=>c.series))).sort()],[ ]);
   const ownedCount = Object.keys(save.owned).filter(id=>save.owned[id]>0).length;
@@ -454,7 +454,7 @@ export default function App() {
     </div>
     {tab==="summon"&&<section className="content-panel rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex items-center gap-2"><Dices className="size-5 text-primary"/><h2 className="font-display text-2xl">MULTIVERSE SUMMON</h2></div>
-      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate passively at 6 coins per minute by default (up to 5,000), with your active team speeding that up further. Your active team speeds up income and improves the odds of higher ranks.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate passively at 60 coins per minute by default (up to 5,000), with your active team speeding that up further. Your active team speeds up income and improves the odds of higher ranks.</p>
       <div className="mt-5 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="summon-button rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="summon-button summon-button-secondary rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div><p className="mt-3 text-xs text-secondary">Active team luck: +{luckBonus.toFixed(1)}% weighting to Rare and above (odds are normalized).</p>
       
