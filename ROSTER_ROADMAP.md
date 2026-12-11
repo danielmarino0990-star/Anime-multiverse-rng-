@@ -79,3 +79,10 @@ Added **268 additional supporting-cast entries** across seven major franchises: 
 ## Imported batch: 2026-12-11 (fourth expansion)
 
 Added **175 roster entries**: all 38 girlfriends introduced in *The 100 Girlfriends Who Really, Really, Really, Really, Really Love You*, plus Rentarou Aijou; 55 JoJo's Bizarre Adventure characters spanning Parts 1–9; and five additional series: Dorohedoro (16), Golden Kamuy (15), Soul Eater (16), Gintama (20), and Hellsing (14). This is a curated character batch, not a claim that the franchises are complete. The 100 Girlfriends count follows the manga's 38th introduced girlfriend at this snapshot; future introductions should be added in later batches.
+
+
+## Imported batch: 2026-12-11 (fifth expansion)
+
+Added new curated rosters for Cyberpunk: Edgerunners, No Game No Life, Prison School, Assassination Classroom, Don't Toy with Me, Miss Nagatoro, Uzaki-chan Wants to Hang Out!, More Than a Married Couple, But Not Lovers, Alya Sometimes Hides Her Feelings in Russian, The Fragrant Flower Blooms with Dignity, Sakamoto Days, The Promised Neverland, Beastars, Call of the Night, Bocchi the Rock!, Sword Art Online, and Urusei Yatsura. Expanded the existing Rascal Does Not Dream / Bunny Girl Senpai franchise only where new named characters were needed (the existing core cast was retained without duplicate entries).
+
+Added separate film rosters for eight Studio Ghibli works: Spirited Away, My Neighbor Totoro, Princess Mononoke, Howl's Moving Castle, Kiki's Delivery Service, Nausicaä of the Valley of the Wind, Ponyo, and Castle in the Sky. These are curated named-character batches, not claims of complete film casts. The in-game series grouping keeps each film's characters under their own title. Every imported character uses the existing wiki-page portrait lookup and fallback behavior; no AI artwork was created.
