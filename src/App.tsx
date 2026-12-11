@@ -361,7 +361,7 @@ export default function App() {
             <CharacterPortrait character={c} className="mt-4 h-32 w-full"/>
             <p className="mt-4 font-bold">{c.name}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className="mt-2 text-xs leading-relaxed text-foreground/80">{c.description}</p><p className="mt-2 text-[10px] font-bold text-secondary">+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p>
             <p className={`mt-3 text-[10px] font-black tracking-[0.12em] ${c.wasOwned?"text-secondary":"text-primary"}`}>{c.wasOwned?"DUPLICATE · +25 COINS":"NEW ARCHIVE ENTRY"}</p>
-          </a>)}
+          </div>)}
         </div>
         {revealedCount>=orderedReveals.length?<div className="mt-6 flex w-full max-w-sm flex-col gap-3">
           <p className="text-xs text-muted-foreground">{reveals.filter(c=>!c.wasOwned).length} new entries · {reveals.filter(c=>c.wasOwned).length} duplicates</p>
