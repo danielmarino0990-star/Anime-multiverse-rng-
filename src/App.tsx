@@ -247,7 +247,7 @@ function CharacterProfile({ character, fallback }: { character: Character; fallb
       });
     return () => controller.abort();
   }, [character.wiki, summary]);
-  const text = CHARACTER_BIOS[character.name] ?? summary || fallback;
+  const text = CHARACTER_BIOS[character.name] ?? (summary || fallback);
   return <p className="mt-2 text-xs leading-relaxed text-foreground/80">{text}</p>;
 }
 
