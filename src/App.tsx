@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Dices, Heart, Search, Sparkles } from "lucide-react";
 
 type Rank = "Common" | "Rare" | "Epic" | "Legendary" | "Mythic";
@@ -77,6 +77,73 @@ const SOURCES = [
   { name: "Fruits Basket Wiki", count: "108 character entries", url: "https://fruitsbasket.fandom.com/wiki/Category:Characters" },
 ];
 
+function CharacterPortrait({ character, className = "" }: { character: Character; className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "180px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    const page = new URL(character.wiki);
+    const title = decodeURIComponent(page.pathname.split("/wiki/")[1] ?? "");
+    if (!title) { setFailed(true); return; }
+    const endpoint = new URL("/api.php", page.origin);
+    endpoint.search = new URLSearchParams({
+      action: "query",
+      format: "json",
+      formatversion: "2",
+      prop: "pageimages",
+      piprop: "thumbnail",
+      pithumbsize: "480",
+      pilicense: "any",
+      titles: title,
+      origin: "*",
+    }).toString();
+    const controller = new AbortController();
+    fetch(endpoint.toString(), { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error("Wiki image lookup failed");
+        return response.json();
+      })
+      .then(data => {
+        const image = data?.query?.pages?.[0]?.thumbnail?.source;
+        if (typeof image === "string" && image.startsWith("https://")) setImageUrl(image);
+        else setFailed(true);
+      })
+      .catch(error => {
+        if (error.name !== "AbortError") setFailed(true);
+      });
+    return () => controller.abort();
+  }, [visible, character.wiki]);
+
+  const initials = character.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
+  return <div ref={containerRef} className={`character-portrait relative flex items-center justify-center overflow-hidden rounded-xl border border-hairline bg-background ${className}`} title={imageUrl ? `Image from ${new URL(character.wiki).hostname}` : "Character image loading from the linked wiki"}>
+    {imageUrl && !failed
+      ? <img src={imageUrl} alt={character.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-contain object-center"/>
+      : <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-linear-to-br from-muted/80 to-background text-secondary">
+          <span className="font-display text-3xl tracking-widest">{initials}</span>
+          <span className="px-2 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{failed ? "Wiki image unavailable" : "Loading official / wiki image"}</span>
+        </div>}
+  </div>;
+}
+
 const initial: Save = { coins: 2500, owned: {}, pulls: 0, team: [], lastRegenAt: Date.now() };
 function rollRank(luckBonus = 0): Rank {
   const weights = {...RATES, Rare:RATES.Rare*(1+luckBonus/100), Epic:RATES.Epic*(1+luckBonus*1.25/100), Legendary:RATES.Legendary*(1+luckBonus*1.5/100), Mythic:RATES.Mythic*(1+luckBonus*2/100)};
@@ -117,7 +184,7 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[revealPhase,revealedCount,orderedReveals.length]);
   useEffect(()=>{setSave(loadSave());setReady(true);},[]);
-  useEffect(()=>{if(!ready)return;const interval=30000/(1+incomeBonus/100);const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/interval);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*interval};}),5000);return()=>window.clearInterval(timer);},[ready,incomeBonus]);
+  useEffect(()=>{if(!ready)return;const interval=60000/(1+incomeBonus/100);const timer=window.setInterval(()=>setSave(current=>{const now=Date.now();const last=Number(current.lastRegenAt??now);const gained=Math.floor(Math.max(0,now-last)/interval);if(gained<1)return current;return {...current,coins:Math.min(5000,current.coins+gained),lastRegenAt:last+gained*interval};}),5000);return()=>window.clearInterval(timer);},[ready,incomeBonus]);
   useEffect(()=>{if(ready) localStorage.setItem("anime-multiverse-save-v1",JSON.stringify(save));},[save,ready]);
   const seriesList = useMemo(()=>["All series",...Array.from(new Set(roster.map(c=>c.series))).sort()],[ ]);
   const ownedCount = Object.keys(save.owned).filter(id=>save.owned[id]>0).length;
@@ -159,19 +226,19 @@ export default function App() {
     </div>
     {tab==="summon"&&<section className="content-panel rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex items-center gap-2"><Dices className="size-5 text-primary"/><h2 className="font-display text-2xl">MULTIVERSE SUMMON</h2></div>
-      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate every 30 seconds (up to 5,000). Your active team speeds up income and improves the odds of higher ranks.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate slowly: 1 coin every 60 seconds by default (up to 5,000). Your active team speeds up income and improves the odds of higher ranks.</p>
       <div className="mt-5 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="summon-button rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="summon-button summon-button-secondary rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div><p className="mt-3 text-xs text-secondary">Active team luck: +{luckBonus.toFixed(1)}% weighting to Rare and above (odds are normalized).</p>
       
     </section>}
-    {tab==="collection"&&<section><div className="mb-4 flex flex-wrap gap-2"><label className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-hairline bg-card px-3"><Search className="size-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search character..." className="w-full bg-transparent py-2 text-sm outline-none"/></label><select value={series} onChange={e=>setSeries(e.target.value)} className="rounded-xl border border-hairline bg-card px-3 py-2 text-sm">{seriesList.map(s=><option key={s}>{s}</option>)}</select></div><p className="mb-3 text-xs text-muted-foreground">{filtered.length} characters · {ownedCount} collected</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{filtered.map(c=>{const copies=save.owned[c.id]??0;return <a key={c.id} href={c.wiki} target="_blank" rel="noreferrer" className={`rounded-2xl border p-3 ${copies?"border-primary/40 bg-primary/5":"border-hairline bg-card opacity-75"}`}><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black uppercase text-secondary">{c.rank}</span><span className="text-xs font-bold">{copies? `×${copies}`:"???"}</span></div><p className="mt-2 font-bold">{copies?c.name:"Undiscovered"}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className={"mt-2 text-[10px] font-bold "+(c.bonus.type==="income"?"text-secondary":"text-primary")}>+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p></a>})}</div></section>}
+    {tab==="collection"&&<section><div className="mb-4 flex flex-wrap gap-2"><label className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-hairline bg-card px-3"><Search className="size-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search character..." className="w-full bg-transparent py-2 text-sm outline-none"/></label><select value={series} onChange={e=>setSeries(e.target.value)} className="rounded-xl border border-hairline bg-card px-3 py-2 text-sm">{seriesList.map(s=><option key={s}>{s}</option>)}</select></div><p className="mb-3 text-xs text-muted-foreground">{filtered.length} characters · {ownedCount} collected</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">{filtered.map(c=>{const copies=save.owned[c.id]??0;return <a key={c.id} href={c.wiki} target="_blank" rel="noreferrer" className={`rounded-2xl border p-3 ${copies?"border-primary/40 bg-primary/5":"border-hairline bg-card opacity-75"}`}><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black uppercase text-secondary">{c.rank}</span><span className="text-xs font-bold">{copies? `×${copies}`:"???"}</span></div><CharacterPortrait character={c} className="mb-3 mt-2 h-36 w-full"/><p className="mt-2 font-bold">{copies?c.name:"Undiscovered"}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className={"mt-2 text-[10px] font-bold "+(c.bonus.type==="income"?"text-secondary":"text-primary")}>+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p></a>})}</div></section>}
     {tab==="team"&&<section className="rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="label-caps text-secondary">Squad formation</p><h2 className="mt-1 font-display text-3xl">YOUR TEAM</h2><p className="mt-2 text-sm text-muted-foreground">Choose up to five characters you own. Every character has a passive income or luck bonus; only your active team contributes.</p></div><div className="rounded-xl bg-background px-4 py-3"><p className="label-caps text-muted-foreground">Team slots</p><p className="font-display text-2xl">{activeTeam.length}/5</p></div></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3"><div className="rounded-xl border border-hairline bg-background p-3"><p className="label-caps text-muted-foreground">Income bonus</p><p className="mt-1 font-display text-2xl text-secondary">+{incomeBonus.toFixed(1)}%</p><p className="text-xs text-muted-foreground">Faster coin regeneration</p></div><div className="rounded-xl border border-hairline bg-background p-3"><p className="label-caps text-muted-foreground">Luck bonus</p><p className="mt-1 font-display text-2xl text-primary">+{luckBonus.toFixed(1)}%</p><p className="text-xs text-muted-foreground">Higher-rank weighting</p></div><div className="rounded-xl border border-hairline bg-background p-3"><p className="label-caps text-muted-foreground">Owned characters</p><p className="mt-1 font-display text-2xl">{ownedCount}</p><p className="text-xs text-muted-foreground">Available to recruit</p></div></div>
       <h3 className="mt-6 font-display text-xl">ACTIVE SQUAD</h3>
-      {activeTeam.length===0?<p className="mt-2 rounded-xl border border-dashed border-hairline p-5 text-sm text-muted-foreground">Your team is empty. Summon characters, then add them below.</p>:<div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{activeTeam.map((c,i)=><div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3"><div className="min-w-0"><p className="text-[10px] font-black text-secondary">SLOT {i+1} · {c.rank}</p><p className="truncate font-bold">{c.name}</p><p className="text-xs text-muted-foreground">{c.bonus.type==="income"?"Income":"Luck"} +{c.bonus.value.toFixed(1)}%</p></div><button onClick={()=>setSave(current=>({...current,team:current.team.filter(id=>id!==c.id)}))} className="rounded-lg border border-hairline px-3 py-2 text-xs font-bold">Remove</button></div>)}</div>}
+      {activeTeam.length===0?<p className="mt-2 rounded-xl border border-dashed border-hairline p-5 text-sm text-muted-foreground">Your team is empty. Summon characters, then add them below.</p>:<div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{activeTeam.map((c,i)=><div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3"><CharacterPortrait character={c} className="h-14 w-14 shrink-0"/><div className="min-w-0"><p className="text-[10px] font-black text-secondary">SLOT {i+1} · {c.rank}</p><p className="truncate font-bold">{c.name}</p><p className="text-xs text-muted-foreground">{c.bonus.type==="income"?"Income":"Luck"} +{c.bonus.value.toFixed(1)}%</p></div><button onClick={()=>setSave(current=>({...current,team:current.team.filter(id=>id!==c.id)}))} className="rounded-lg border border-hairline px-3 py-2 text-xs font-bold">Remove</button></div>)}</div>}
       <h3 className="mt-7 font-display text-xl">YOUR RECRUITS</h3><p className="mt-1 text-xs text-muted-foreground">Only characters you have discovered can join the team.</p>
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{roster.filter(c=>(save.owned[c.id]??0)>0).map(c=>{const selected=save.team.includes(c.id);return <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-background p-3"><div className="min-w-0"><p className="truncate font-bold">{c.name}</p><p className="text-xs text-muted-foreground">{c.series} · {c.rank}</p><p className={"mt-1 text-xs font-bold "+(c.bonus.type==="income"?"text-secondary":"text-primary")}>+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p></div><button disabled={!selected&&save.team.length>=5} onClick={()=>setSave(current=>({...current,team:selected?current.team.filter(id=>id!==c.id):[...current.team,c.id]}))} className={"shrink-0 rounded-lg px-3 py-2 text-xs font-black disabled:opacity-30 "+(selected?"border border-primary/40 text-primary":"bg-primary text-primary-foreground")}>{selected?"On team":"Add to team"}</button></div>})}</div>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{roster.filter(c=>(save.owned[c.id]??0)>0).map(c=>{const selected=save.team.includes(c.id);return <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-background p-3"><CharacterPortrait character={c} className="h-14 w-14 shrink-0"/><div className="min-w-0"><p className="truncate font-bold">{c.name}</p><p className="text-xs text-muted-foreground">{c.series} · {c.rank}</p><p className={"mt-1 text-xs font-bold "+(c.bonus.type==="income"?"text-secondary":"text-primary")}>+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p></div><button disabled={!selected&&save.team.length>=5} onClick={()=>setSave(current=>({...current,team:selected?current.team.filter(id=>id!==c.id):[...current.team,c.id]}))} className={"shrink-0 rounded-lg px-3 py-2 text-xs font-black disabled:opacity-30 "+(selected?"border border-primary/40 text-primary":"bg-primary text-primary-foreground")}>{selected?"On team":"Add to team"}</button></div>})}</div>
       {ownedCount===0&&<p className="mt-3 text-sm text-muted-foreground">You haven't discovered anyone yet. Head to Summon to recruit your first characters.</p>}
     </section>}
     {tab==="sources"&&<section className="rounded-3xl border border-hairline bg-card p-5"><div className="flex items-center gap-2"><BookOpen className="size-5 text-secondary"/><h2 className="font-display text-2xl">WIKI RESEARCH</h2></div><p className="mt-2 text-sm text-muted-foreground">The catalogue is being expanded in reviewable batches from franchise character indexes. Source index counts are larger than the in-game roster and are not represented as completion claims. Each character links to their franchise wiki entry.</p><div className="mt-4 divide-y divide-hairline">{SOURCES.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 py-3"><span className="font-bold">{s.name}<span className="mt-1 block text-xs font-normal text-muted-foreground">{s.count}</span></span><span className="text-xs text-primary">Open wiki ↗</span></a>)}</div><p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">This is an expanding roster, not a claim that every franchise is complete. Wiki indexes vary in completeness and include manga-only, game-only, duplicate and unnamed entries. Named characters are added in reviewable batches.</p></section>}
@@ -194,7 +261,7 @@ export default function App() {
         <div className={`mt-6 grid w-full gap-3 ${orderedReveals.length===1?"max-w-xs grid-cols-1":"max-w-4xl grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"}`}>
           {orderedReveals.slice(0,revealedCount).map((c,i)=><a key={`${c.id}-${i}-${save.pulls}`} href={c.wiki} target="_blank" rel="noreferrer" style={{animationDelay:"0ms"}} className={`reveal-card reveal-${c.rank.toLowerCase()} ${c.wasOwned?"reveal-duplicate":"reveal-new"} summon-card-flip rounded-2xl border border-hairline bg-background p-3 text-left`}>
             <div className="reveal-card-top flex items-center justify-between gap-2"><p className="text-[10px] font-black uppercase tracking-[0.18em]">{c.rank}</p><span className="text-[9px] font-black tracking-[0.12em]">{c.wasOwned?"DUPLICATE":"NEW ENTRY"}</span></div>
-            <div className="reveal-emblem mt-4 flex aspect-[4/3] items-center justify-center rounded-xl"><Sparkles className="size-8 opacity-80"/></div>
+            <CharacterPortrait character={c} className="mt-4 h-32 w-full"/>
             <p className="mt-4 font-bold">{c.name}</p><p className="mt-1 text-xs text-muted-foreground">{c.series}</p><p className="mt-2 text-[10px] font-bold text-secondary">+{c.bonus.value.toFixed(1)}% {c.bonus.type}</p>
             <p className={`mt-3 text-[10px] font-black tracking-[0.12em] ${c.wasOwned?"text-secondary":"text-primary"}`}>{c.wasOwned?"DUPLICATE · +25 COINS":"NEW ARCHIVE ENTRY"}</p>
           </a>)}
