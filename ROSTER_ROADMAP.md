@@ -86,3 +86,12 @@ Added **175 roster entries**: all 38 girlfriends introduced in *The 100 Girlfrie
 Added new curated rosters for Cyberpunk: Edgerunners, No Game No Life, Prison School, Assassination Classroom, Don't Toy with Me, Miss Nagatoro, Uzaki-chan Wants to Hang Out!, More Than a Married Couple, But Not Lovers, Alya Sometimes Hides Her Feelings in Russian, The Fragrant Flower Blooms with Dignity, Sakamoto Days, The Promised Neverland, Beastars, Call of the Night, Bocchi the Rock!, Sword Art Online, and Urusei Yatsura. Expanded the existing Rascal Does Not Dream / Bunny Girl Senpai franchise only where new named characters were needed (the existing core cast was retained without duplicate entries).
 
 Added separate film rosters for eight Studio Ghibli works: Spirited Away, My Neighbor Totoro, Princess Mononoke, Howl's Moving Castle, Kiki's Delivery Service, Nausicaä of the Valley of the Wind, Ponyo, and Castle in the Sky. These are curated named-character batches, not claims of complete film casts. The in-game series grouping keeps each film's characters under their own title. Every imported character uses the existing wiki-page portrait lookup and fallback behavior; no AI artwork was created.
+
+
+## Character profile and portrait pass: 2026-12-11
+
+The collection, team recruit list, and summon reveal now load an individual character introduction from that character's linked franchise wiki page (plain-text page extract), while retaining the existing hand-written bios wherever available. The text is displayed in-game without sending players to the wiki. If a page has no usable extract or its API is unavailable, the existing in-game fallback remains visible.
+
+Portrait lookup now tries both the linked wiki's PageImages thumbnail and original image fields, then makes a secondary Wikimedia Commons file search using the character and franchise names. Commons results are accepted only when the filename matches every meaningful name token, to reduce unrelated portraits. Existing initials fallback remains for pages where no suitable image can be found or the source blocks requests.
+
+This is best-effort coverage, not a guarantee that every character has a portrait or a full biography: some wiki pages are missing, have no usable lead image or extract, or block browser API access. No AI-generated images or artwork are used.
