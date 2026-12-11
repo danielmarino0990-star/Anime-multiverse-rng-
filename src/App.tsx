@@ -326,8 +326,15 @@ function CharacterPortrait({ character, className = "" }: { character: Character
         if (commonsImage.startsWith("https://")) setImageUrl(commonsImage);
         else setFailed(true);
       })
-      .catch(error => {
-        if (error.name !== "AbortError") setFailed(true);
+      .catch(async error => {
+        if (error.name === "AbortError") return;
+        try {
+          const commonsImage = await findCommonsFallback();
+          if (commonsImage.startsWith("https://")) setImageUrl(commonsImage);
+          else setFailed(true);
+        } catch {
+          setFailed(true);
+        }
       });
     return () => controller.abort();
   }, [visible, character.wiki]);
