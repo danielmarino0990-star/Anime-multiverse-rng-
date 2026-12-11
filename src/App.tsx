@@ -112,6 +112,7 @@ function CharacterPortrait({ character, className = "" }: { character: Character
       prop: "pageimages",
       piprop: "thumbnail",
       pithumbsize: "480",
+      pilicense: "any",
       titles: title,
       origin: "*",
     }).toString();
