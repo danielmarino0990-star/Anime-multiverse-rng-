@@ -117,7 +117,19 @@ const baseRoster: Omit<Character, "bonus" | "description">[] = [
   ...makeBatch("ghibli-kiki","Kiki's Delivery Service","kikis-delivery-service",["Kiki","Jiji","Tombo","Osono","Ursula","Kokiri","Fukuo"]),
   ...makeBatch("ghibli-nausicaa","Nausicaä of the Valley of the Wind","nausicaa-of-the-valley-of-the-wind",["Nausicaä","Lord Yupa","Kushana","Asbel","Mito","Obaba","Teto"]),
   ...makeBatch("ghibli-ponyo","Ponyo","ponyo",["Ponyo","Sosuke","Lisa","Koichi","Fujimoto","Gran Mamare"]),
-  ...makeBatch("ghibli-laputa","Castle in the Sky","castle-in-the-sky",["Sheeta","Pazu","Dola","Muska","Uncle Pom","Louis","Charles","Henri"])
+  ...makeBatch("ghibli-laputa","Castle in the Sky","castle-in-the-sky",["Sheeta","Pazu","Dola","Muska","Uncle Pom","Louis","Charles","Henri"]),
+  ...makeBatch("monogatari","Monogatari Series","bakemonogatari",["Koyomi Araragi","Hitagi Senjougahara","Mayoi Hachikuji","Suruga Kanbaru","Nadeko Sengoku","Tsubasa Hanekawa","Shinobu Oshino","Karen Araragi","Tsukihi Araragi","Meme Oshino","Deishuu Kaiki","Yotsugi Ononoki","Ougi Oshino","Izuko Gaen","Sodachi Oikura","Kagenui Yozuru"]),
+  ...makeBatch("rezero","Re:Zero − Starting Life in Another World","rezero",["Subaru Natsuki","Emilia","Rem","Ram","Beatrice","Roswaal L. Mathers","Puck","Crusch Karsten","Felix Argyle","Wilhelm van Astrea","Priscilla Barielle","Anastasia Hoshin","Julius Juukulius","Reinhard van Astrea","Petelgeuse Romanée-Conti","Echidna"]),
+  ...makeBatch("fate","Fate Series","typemoon",["Artoria Pendragon","Shirou Emiya","Rin Tohsaka","Sakura Matou","Archer (EMIYA)","Saber Alter","Illyasviel von Einzbern","Gilgamesh","Kirei Kotomine","Kayneth El-Melloi Archibald","Waver Velvet","Iskandar","Lancer (Cu Chulainn)","Karna","Astolfo","Jeanne d'Arc"]),
+  ...makeBatch("steins","Steins;Gate","steinsgate",["Rintaro Okabe","Kurisu Makise","Mayuri Shiina","Itaru Hashida","Suzuha Amane","Ruka Urushibara","Faris NyanNyan","Moeka Kiryu","Yukitaka Akiha","Nae Tennouji","Yugo Tennouji","Maho Hiyajo"]),
+  ...makeBatch("codegeass","Code Geass","codegeass",["Lelouch Lamperouge","Suzaku Kururugi","C.C.","Kallen Stadtfeld","Nunnally Lamperouge","Shirley Fenette","Milly Ashford","Rivalz Cardemonde","Euphemia li Britannia","Cornelia li Britannia","Schneizel el Britannia","Jeremiah Gottwald","Rolo Lamperouge","V.V."]),
+  ...makeBatch("gurren","Gurren Lagann","gurrenlagann",["Simon","Kamina","Yoko Littner","Nia Teppelin","Viral","Lordgenome","Boota","Rossiu Adai","Kitt an","Dayakka"]),
+  ...makeBatch("durarara","Durarara!!","durarara",["Mikado Ryuugamine","Masaomi Kida","Anri Sonohara","Izaya Orihara","Shizuo Heiwajima","Celty Sturluson","Shinra Kishitani","Kyohei Kadota","Erika Karisawa","Walker Yumasaki","Simon Brezhnev","Namie Yagiri"]),
+  ...makeBatch("blacklagoon","Black Lagoon","blacklagoon",["Rokuro Okajima","Revy","Dutch","Benny","Balalaika","Boris","Roberta","Eda","Shenhua","Lotton the Wizard"]),
+  ...makeBatch("trigun","Trigun","trigun",["Vash the Stampede","Nicholas D. Wolfwood","Meryl Stryfe","Milly Thompson","Millions Knives","Legato Bluesummers","Zazie the Beast","Chapel the Evergreen","Livio the Double Fang"]),
+  ...makeBatch("monster","Monster","monster",["Kenzo Tenma","Johan Liebert","Nina Fortner","Heinrich Lunge","Dieter","Eva Heinemann","Rudy Gillen","Wolfgang Grimmer","Roberto","Dr. Reichwein"]),
+  ...makeBatch("higurashi","Higurashi When They Cry","higurashi",["Keiichi Maebara","Rena Ryugu","Mion Sonozaki","Shion Sonozaki","Rika Furude","Satoko Hojo","Hanyuu","Satoshi Hojo","Miyo Takano","Kyosuke Irie","Jiro Tomitake","Oryo Sonozaki"]),
+  ...makeBatch("umineko","Umineko When They Cry","umineko",["Battler Ushiromiya","Beatrice","Maria Ushiromiya","Jessica Ushiromiya","George Ushiromiya","Rosa Ushiromiya","Eva Ushiromiya","Krauss Ushiromiya","Natsuhi Ushiromiya","Kinzo Ushiromiya","Shannon","Kanon"])
 
 ];
 const CHARACTER_BIOS: Record<string, string> = {
@@ -391,6 +403,7 @@ export default function App() {
   const [ready,setReady] = useState(false);
   const [search,setSearch] = useState("");
   const [series,setSeries] = useState("All series");
+  const [selectedPack,setSelectedPack] = useState("General Pack");
   const [tab,setTab] = useState<"summon"|"collection"|"team"|"sources">("summon");
   const [reveals,setReveals] = useState<Reveal[]>([]);
   const [revealPhase,setRevealPhase] = useState<"charge"|"burst"|"reveal">("charge");
@@ -420,11 +433,14 @@ export default function App() {
   function summon(count:1|10) {
     const cost=count*100;
     if(save.coins<cost) return;
+    const packRoster = selectedPack === "General Pack" ? roster : roster.filter(c=>c.series===selectedPack);
+    if (!packRoster.length) return;
     const pulled:Character[]=[];
     for(let i=0;i<count;i++){
       const rank=rollRank(luckBonus);
-      const pool=roster.filter(c=>c.rank===rank);
-      pulled.push(pool[Math.floor(Math.random()*pool.length)]??roster[0]);
+      const rankedPool=packRoster.filter(c=>c.rank===rank);
+      const pool=rankedPool.length ? rankedPool : packRoster;
+      pulled.push(pool[Math.floor(Math.random()*pool.length)]??packRoster[0]);
     }
     const owned={...save.owned};
     let coins=save.coins-cost;
@@ -454,7 +470,15 @@ export default function App() {
     </div>
     {tab==="summon"&&<section className="content-panel rounded-3xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex items-center gap-2"><Dices className="size-5 text-primary"/><h2 className="font-display text-2xl">MULTIVERSE SUMMON</h2></div>
-      <p className="mt-2 text-sm text-muted-foreground">Every pull costs 100 coins. Duplicate characters grant 25 coins back. Coins regenerate passively at 60 coins per minute by default (up to 5,000), with your active team speeding that up further. Your active team speeds up income and improves the odds of higher ranks.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Choose the General Pack to summon from every series, or focus your pulls on one anime. Every pull costs 100 coins; duplicates grant 25 coins back. Coins regenerate at 60 per minute by default, up to 5,000.</p>
+      <div className="mt-5 rounded-2xl border border-primary/30 bg-background/70 p-4">
+        <label className="block text-xs font-black uppercase tracking-[0.16em] text-secondary" htmlFor="summon-pack">Choose your summon pack</label>
+        <select id="summon-pack" value={selectedPack} onChange={event=>setSelectedPack(event.target.value)} className="mt-2 w-full rounded-xl border border-hairline bg-card px-3 py-3 text-sm font-bold">
+          <option value="General Pack">General Pack · All series</option>
+          {seriesList.slice(1).map(name=><option key={name} value={name}>{name} Pack</option>)}
+        </select>
+        <p className="mt-2 text-xs text-muted-foreground">{selectedPack === "General Pack" ? `All ${roster.length} characters across ${seriesList.length-1} series are eligible.` : `${roster.filter(c=>c.series===selectedPack).length} characters from ${selectedPack} are eligible.`} Rarity odds stay the same in every pack.</p>
+      </div>
       <div className="mt-5 grid grid-cols-2 gap-3"><button onClick={()=>summon(1)} disabled={save.coins<100} className="summon-button rounded-2xl bg-primary px-4 py-4 font-display text-lg text-primary-foreground disabled:opacity-40">SUMMON ×1 <span className="block text-xs">100 coins</span></button><button onClick={()=>summon(10)} disabled={save.coins<1000} className="summon-button summon-button-secondary rounded-2xl border border-primary/50 bg-primary/10 px-4 py-4 font-display text-lg text-foreground disabled:opacity-40">SUMMON ×10 <span className="block text-xs">1,000 coins</span></button></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">{RANKS.map(r=><div key={r} className="rounded-xl bg-muted/60 p-3"><p className="text-xs font-black">{r}</p><p className="mt-1 font-display text-xl">{RATES[r]}%</p></div>)}</div><p className="mt-3 text-xs text-secondary">Active team luck: +{luckBonus.toFixed(1)}% weighting to Rare and above (odds are normalized).</p>
       
